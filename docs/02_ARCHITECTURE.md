@@ -54,7 +54,7 @@ flowchart LR
     GH --> CI["GitHub Actions<br/>ruff + pytest + docker build"]
     CI -->|"yeşil + onay"| MAIN["main dalı"]
     MAIN -->|"otomatik dağıtım"| RND["Render Web Service<br/>Docker"]
-    RND --> LIVE["Canlı URL<br/>SERVIS-ADI.onrender.com/health"]
+    RND --> LIVE["Canlı URL<br/>proteoview.onrender.com/health"]
 ```
 
 - Konteyner, `PORT` ortam değişkenini dinler (`uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000}`).

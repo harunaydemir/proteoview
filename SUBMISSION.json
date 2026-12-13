@@ -1,7 +1,7 @@
 {
   "project_name": "ProteoView - Protein 3B Yapı Görüntüleme ve Analiz Web Uygulaması",
-  "live_url": "https://SERVIS-ADI.onrender.com",
-  "health_endpoint": "https://SERVIS-ADI.onrender.com/health",
+  "live_url": "https://proteoview.onrender.com",
+  "health_endpoint": "https://proteoview.onrender.com/health",
   "repo_url": "https://github.com/harunaydemir/proteoview",
   "ci_run_url": "https://github.com/harunaydemir/proteoview/actions/runs/GUNCELLE",
   "demo_video_url": "https://youtu.be/GUNCELLE",

@@ -8,7 +8,7 @@
 **ProteoView**, protein 3B yapılarını tarayıcıda görüntüleyen ve analiz eden bir Hesaplamalı Biyoloji web uygulamasıdır.
 Kullanıcı bir PDB ID girer (veya `.pdb` dosyası yükler); uygulama yapıyı 3B gösterir, Ramachandran grafiği, Cα temas haritası ve kalıntı bazlı SASA hesaplar, iki yapıyı sekans hizalamasına dayalı süperpozisyonla karşılaştırıp RMSD üretir.
 
-- Canlı URL: `https://SERVIS-ADI.onrender.com` (README.md ve SUBMISSION.json'da güncel tutulur)
+- Canlı URL: `https://proteoview.onrender.com` (README.md ve SUBMISSION.json'da güncel tutulur)
 - Sağlık ucu: `GET /health`
 - Ürün gereksinimleri: `docs/01_PRD.md` — Mimari: `docs/02_ARCHITECTURE.md`
 

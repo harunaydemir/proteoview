@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProteoView</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      width: min(92vw, 560px);
+      padding: 2rem;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 2rem; }
+    p { margin: 0.25rem 0 1.25rem; color: var(--muted); line-height: 1.5; }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 1.25rem;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+    .links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    a {
+      color: var(--bg);
+      background: var(--accent);
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    a.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    small { display: block; margin-top: 1.25rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ProteoView</h1>
+    <p>Protein 3B yapı görüntüleme ve analiz uygulaması. Arayüz geliştirme aşamasındadır.</p>
+
+    <div class="status">
+      <span id="dot" class="dot"></span>
+      <span id="status-text">Durum kontrol ediliyor...</span>
+    </div>
+
+    <div class="links">
+      <a href="/docs">API Belgesi</a>
+      <a class="secondary" href="/health">/health</a>
+    </div>
+
+    <small>Ücretsiz sunucu uykudaysa ilk yanıt birkaç saniye sürebilir.</small>
+  </main>
+
+  <script>
+    fetch("/health")
+      .then((response) => response.json())
+      .then((data) => {
+        document.getElementById("dot").className = "dot ok";
+        document.getElementById("status-text").textContent =
+          "Sistem çalışıyor (sürüm " + data.version + ")";
+      })
+      .catch(() => {
+        document.getElementById("dot").className = "dot err";
+        document.getElementById("status-text").textContent = "Sisteme ulaşılamıyor";
+      });
+  </script>
+</body>
+</html>

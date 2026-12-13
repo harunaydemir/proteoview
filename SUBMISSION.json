@@ -1,0 +1,20 @@
+{
+  "project_name": "ProteoView - Protein 3B Yapı Görüntüleme ve Analiz Web Uygulaması",
+  "live_url": "https://SERVIS-ADI.onrender.com",
+  "health_endpoint": "https://SERVIS-ADI.onrender.com/health",
+  "repo_url": "https://github.com/harunaydemir/proteoview",
+  "ci_run_url": "https://github.com/harunaydemir/proteoview/actions/runs/GUNCELLE",
+  "demo_video_url": "https://youtu.be/GUNCELLE",
+  "demo_timestamps": {
+    "live_product_walkthrough": "00:15",
+    "core_logic_and_error_case": "01:40",
+    "ci_cd_and_ai_workflow": "03:10"
+  },
+  "tech_stack": ["Python", "FastAPI", "Biopython", "SQLite", "3Dmol.js", "Plotly.js", "Docker", "GitHub Actions"],
+  "ai_tools_used": ["Claude"],
+  "team_members": [
+    { "name": "Harun Aydemir", "student_id": "GUNCELLE", "github_username": "harunaydemir", "role": "GUNCELLE" },
+    { "name": "GUNCELLE", "student_id": "GUNCELLE", "github_username": "GUNCELLE", "role": "GUNCELLE" },
+    { "name": "GUNCELLE", "student_id": "GUNCELLE", "github_username": "GUNCELLE", "role": "GUNCELLE" }
+  ]
+}

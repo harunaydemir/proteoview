@@ -1,14 +1,28 @@
 """ProteoView FastAPI uygulamasının giriş noktası."""
 
+import json
 import logging
 import os
+from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse, Response
 
 APP_VERSION = "0.1.0"
+TEMPLATES_DIR = Path(__file__).parent / "templates"
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("proteoview")
+
+
+class PrettyJSONResponse(Response):
+    """Girintili ve Türkçe karakterleri koruyan, okunaklı JSON yanıtı."""
+
+    media_type = "application/json"
+
+    def render(self, content: Any) -> bytes:
+        return json.dumps(content, ensure_ascii=False, indent=2).encode("utf-8")
 
 
 def create_app() -> FastAPI:
@@ -19,10 +33,19 @@ def create_app() -> FastAPI:
         version=APP_VERSION,
     )
 
-    @application.get("/health", tags=["system"])
+    @application.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def index() -> str:
+        """Durum sayfası (ilerleyen adımlarda ana arayüz olacak)."""
+        return (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
+
+    @application.get("/health", response_class=PrettyJSONResponse, tags=["system"])
     def health() -> dict[str, str]:
         """Sistemin ayakta olduğunu bildirir."""
-        return {"status": "ok", "version": APP_VERSION}
+        return {
+            "status": "ok",
+            "service": "ProteoView",
+            "version": APP_VERSION,
+        }
 
     return application
 

@@ -1,4 +1,4 @@
-﻿"""PDB ayrÄ±ÅŸtÄ±rÄ±cÄ± ve yapÄ±landÄ±rma servisleri iÃ§in birim testler."""
+"""PDB ayrÄ±ÅŸtÄ±rÄ±cÄ± ve yapÄ±landÄ±rma servisleri iÃ§in birim testler."""
 
 import pytest
 

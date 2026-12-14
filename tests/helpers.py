@@ -1,4 +1,4 @@
-"""Testler iÃ§in sentetik PDB Ã¼reticisi ve ortak yardÄ±mcÄ± fonksiyonlar."""
+﻿"""Testler iÃƒÂ§in sentetik PDB ÃƒÂ¼reticisi ve ortak yardÃ„Â±mcÃ„Â± fonksiyonlar."""
 
 from __future__ import annotations
 
@@ -37,10 +37,10 @@ def build_synthetic_pdb(
     include_water: bool = True,
     omit_ca_indices: set[int] | None = None,
 ) -> str:
-    """Verilen amino asit dizisi iÃ§in geÃ§erli biÃ§imde sentetik PDB metni Ã¼retir.
+    """Verilen amino asit dizisi iÃƒÂ§in geÃƒÂ§erli biÃƒÂ§imde sentetik PDB metni ÃƒÂ¼retir.
 
-    Her kalÄ±ntÄ± iÃ§in gerÃ§ekÃ§i omurga atomlarÄ± (N, CA, C, O) yaklaÅŸÄ±k 3.8 Ã… aralÄ±kla
-    sarmal benzeri bir yÃ¶rÃ¼ngeye yerleÅŸtirilir.
+    Her kalÃ„Â±ntÃ„Â± iÃƒÂ§in gerÃƒÂ§ekÃƒÂ§i omurga atomlarÃ„Â± (N, CA, C, O) yaklaÃ…Å¸Ã„Â±k 3.8 Ãƒâ€¦ aralÃ„Â±kla
+    sarmal benzeri bir yÃƒÂ¶rÃƒÂ¼ngeye yerleÃ…Å¸tirilir.
     """
     omit_set = omit_ca_indices or set()
     lines: list[str] = [
@@ -76,7 +76,8 @@ def build_synthetic_pdb(
             atom_serial += 1
 
     lines.append(
-        f"TER   {atom_serial:5d}      {THREE_LETTER_CODES.get(sequence[-1], 'ALA'):>3s} {chain_id:1s}{len(sequence):4d}"
+    last_res = THREE_LETTER_CODES.get(sequence[-1], "ALA")
+    lines.append(f"TER   {atom_serial:5d}      {last_res:>3s} {chain_id:1s}{len(sequence):4d}")
     )
     atom_serial += 1
 

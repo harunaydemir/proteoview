@@ -1,4 +1,4 @@
-"""Testler için sentetik PDB üreticisi ve ortak yardımcı fonksiyonlar."""
+"""Testler iÃ§in sentetik PDB Ã¼reticisi ve ortak yardÄ±mcÄ± fonksiyonlar."""
 
 from __future__ import annotations
 
@@ -37,10 +37,10 @@ def build_synthetic_pdb(
     include_water: bool = True,
     omit_ca_indices: set[int] | None = None,
 ) -> str:
-    """Verilen amino asit dizisi için geçerli biçimde sentetik PDB metni üretir.
+    """Verilen amino asit dizisi iÃ§in geÃ§erli biÃ§imde sentetik PDB metni Ã¼retir.
 
-    Her kalıntı için gerçekçi omurga atomları (N, CA, C, O) yaklaşık 3.8 Å aralıkla
-    sarmal benzeri bir yörüngeye yerleştirilir.
+    Her kalÄ±ntÄ± iÃ§in gerÃ§ekÃ§i omurga atomlarÄ± (N, CA, C, O) yaklaÅŸÄ±k 3.8 Ã… aralÄ±kla
+    sarmal benzeri bir yÃ¶rÃ¼ngeye yerleÅŸtirilir.
     """
     omit_set = omit_ca_indices or set()
     lines: list[str] = [

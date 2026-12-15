@@ -6,8 +6,10 @@ import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, Response
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+
+from src.errors import ProteoViewError
 
 APP_VERSION = "0.1.0"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
@@ -32,6 +34,15 @@ def create_app() -> FastAPI:
         description="Protein 3B yapı görüntüleme ve analiz API'si",
         version=APP_VERSION,
     )
+
+    @application.exception_handler(ProteoViewError)
+    async def handle_domain_error(request: Request, exc: ProteoViewError) -> JSONResponse:
+        """Alan hatalarını standart {"detail": {"code", "message"}} biçimine çevirir."""
+        logger.warning("%s %s -> %s", request.method, request.url.path, exc.code)
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": {"code": exc.code, "message": exc.message}},
+        )
 
     @application.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index() -> str:

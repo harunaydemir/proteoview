@@ -3,13 +3,18 @@
 import json
 import logging
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
+from src.config import get_settings
+from src.db import Database
 from src.errors import ProteoViewError
+from src.seed import seed_samples
 
 APP_VERSION = "0.1.0"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
@@ -27,13 +32,32 @@ class PrettyJSONResponse(Response):
         return json.dumps(content, ensure_ascii=False, indent=2).encode("utf-8")
 
 
-def create_app() -> FastAPI:
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """Açılışta tabloları oluşturur ve örnek yapıları tohumlar."""
+    db: Database = application.state.db
+    db.create_tables()
+    try:
+        with db.session_factory() as session:
+            created = seed_samples(session)
+        logger.info("Örnek yapılar hazır (yeni eklenen: %d)", created)
+    except Exception:
+        # Tohumlama başarısız olsa bile servis ayakta kalmalı (/health yanıt vermeli)
+        logger.exception("Örnek yapılar tohumlanamadı; uygulama devam ediyor")
+    yield
+    db.dispose()
+
+
+def create_app(database_url: str | None = None) -> FastAPI:
     """Uygulama fabrikası: FastAPI örneğini oluşturur ve uç noktaları kaydeder."""
+    settings = get_settings()
     application = FastAPI(
         title="ProteoView",
         description="Protein 3B yapı görüntüleme ve analiz API'si",
         version=APP_VERSION,
+        lifespan=lifespan,
     )
+    application.state.db = Database(database_url or settings.database_url)
 
     @application.exception_handler(ProteoViewError)
     async def handle_domain_error(request: Request, exc: ProteoViewError) -> JSONResponse:

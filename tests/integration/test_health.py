@@ -2,12 +2,12 @@
 
 from fastapi.testclient import TestClient
 
-from src.main import app
+from src.main import create_app
 
-client = TestClient(app)
+client = TestClient(create_app("sqlite://"))
 
 
-def test_health_returns_ok() -> None:
+def test_health_returns_ok_with_database() -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
@@ -15,6 +15,7 @@ def test_health_returns_ok() -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["service"] == "ProteoView"
+    assert body["database"] == "ok"
     assert "version" in body
 
 
@@ -22,6 +23,16 @@ def test_health_is_pretty_printed() -> None:
     response = client.get("/health")
 
     assert "\n" in response.text
+
+
+def test_health_returns_503_when_database_is_unreachable() -> None:
+    broken = TestClient(create_app("sqlite:////definitely/missing/dir/test.db"))
+
+    response = broken.get("/health")
+
+    assert response.status_code == 503
+    assert response.json()["status"] == "error"
+    assert response.json()["database"] == "unreachable"
 
 
 def test_index_page_is_served() -> None:

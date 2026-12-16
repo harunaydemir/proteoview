@@ -8,7 +8,10 @@ from typing import Annotated
 from fastapi import Depends, Request, Response
 from sqlalchemy.orm import Session
 
+from src import crud
 from src.config import get_settings
+from src.errors import StructureNotFoundError
+from src.models import Structure
 
 SESSION_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{16,64}")
 SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
@@ -40,3 +43,11 @@ def get_session_id(request: Request, response: Response) -> str:
 
 DbSession = Annotated[Session, Depends(get_db)]
 SessionId = Annotated[str, Depends(get_session_id)]
+
+
+def get_structure_or_404(db: Session, structure_id: int, session_id: str) -> Structure:
+    """Oturumun görebildiği yapıyı döndürür; yoksa StructureNotFoundError fırlatır."""
+    structure = crud.get_visible_structure(db, structure_id, session_id)
+    if structure is None:
+        raise StructureNotFoundError(f"{structure_id} numaralı yapı bulunamadı.")
+    return structure

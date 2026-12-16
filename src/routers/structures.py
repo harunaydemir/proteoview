@@ -8,8 +8,8 @@ from fastapi.responses import PlainTextResponse
 
 from src import crud
 from src.config import get_settings
-from src.deps import DbSession, SessionId
-from src.errors import FileTooLargeError, ReadOnlyStructureError, StructureNotFoundError
+from src.deps import DbSession, SessionId, get_structure_or_404
+from src.errors import FileTooLargeError, ReadOnlyStructureError
 from src.models import Structure
 from src.schemas import PdbIdRequest, StructureDetail, StructureSummary
 from src.services.pdb_parser import parse_pdb
@@ -25,13 +25,6 @@ def _max_bytes() -> int:
 def _too_large() -> FileTooLargeError:
     limit = get_settings().max_upload_mb
     return FileTooLargeError(f"Dosya çok büyük. En fazla {limit} MB yüklenebilir.")
-
-
-def _get_or_404(db: DbSession, structure_id: int, session_id: str) -> Structure:
-    structure = crud.get_visible_structure(db, structure_id, session_id)
-    if structure is None:
-        raise StructureNotFoundError(f"{structure_id} numaralı yapı bulunamadı.")
-    return structure
 
 
 @router.get("", response_model=list[StructureSummary])
@@ -113,18 +106,18 @@ def upload_structure(
 
 @router.get("/{structure_id}", response_model=StructureDetail)
 def get_structure(structure_id: int, db: DbSession, session_id: SessionId) -> Structure:
-    return _get_or_404(db, structure_id, session_id)
+    return get_structure_or_404(db, structure_id, session_id)
 
 
 @router.get("/{structure_id}/pdb", response_class=PlainTextResponse)
 def get_structure_pdb(structure_id: int, db: DbSession, session_id: SessionId) -> str:
     """Ham PDB metni (3B görüntüleyici için)."""
-    return _get_or_404(db, structure_id, session_id).pdb_text
+    return get_structure_or_404(db, structure_id, session_id).pdb_text
 
 
 @router.delete("/{structure_id}", status_code=204)
 def delete_structure(structure_id: int, db: DbSession, session_id: SessionId) -> None:
-    structure = _get_or_404(db, structure_id, session_id)
+    structure = get_structure_or_404(db, structure_id, session_id)
     if structure.read_only:
         raise ReadOnlyStructureError("Gömülü örnek yapılar silinemez.")
     crud.delete_structure(db, structure)

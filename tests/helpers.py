@@ -51,3 +51,96 @@ def make_pdb(chains: dict[str, str]) -> str:
         lines.append("TER")
     lines.append("END")
     return "\n".join(lines) + "\n"
+
+
+# --- Gerçekçi omurga (N, CA, C) üretici: bilinen φ/ψ açılarıyla ---------------------------
+
+Vec = tuple[float, float, float]
+
+BOND_N_CA = 1.458
+BOND_CA_C = 1.525
+BOND_C_N = 1.329
+ANGLE_N_CA_C = 111.2
+ANGLE_CA_C_N = 116.2
+ANGLE_C_N_CA = 121.7
+
+
+def _sub(a: Vec, b: Vec) -> Vec:
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _cross(a: Vec, b: Vec) -> Vec:
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
+
+
+def _unit(a: Vec) -> Vec:
+    length = math.sqrt(a[0] ** 2 + a[1] ** 2 + a[2] ** 2)
+    return (a[0] / length, a[1] / length, a[2] / length)
+
+
+def _place(a: Vec, b: Vec, c: Vec, length: float, angle_deg: float, torsion_deg: float) -> Vec:
+    """a-b-c atomlarından sonra, verilen bağ uzunluğu, açısı ve torsiyonla d atomunu yerleştirir."""
+    bc = _unit(_sub(c, b))
+    normal = _unit(_cross(_sub(b, a), bc))
+    m = _cross(normal, bc)
+    theta = math.radians(angle_deg)
+    torsion = math.radians(torsion_deg)
+    d_bc = -length * math.cos(theta)
+    d_m = length * math.sin(theta) * math.cos(torsion)
+    d_n = length * math.sin(theta) * math.sin(torsion)
+    return (
+        c[0] + bc[0] * d_bc + m[0] * d_m + normal[0] * d_n,
+        c[1] + bc[1] * d_bc + m[1] * d_m + normal[1] * d_n,
+        c[2] + bc[2] * d_bc + m[2] * d_m + normal[2] * d_n,
+    )
+
+
+def backbone_coordinates(phi_psi: list[tuple[float, float]]) -> list[tuple[Vec, Vec, Vec]]:
+    """Her kalıntı için (N, CA, C) koordinatları. phi_psi[i] = (φ_i, ψ_i) derece cinsinden.
+
+    İlk kalıntının φ'si ve son kalıntının ψ'si tanımsızdır (yok sayılır).
+    """
+    angle = math.radians(ANGLE_N_CA_C)
+    n0: Vec = (0.0, 0.0, 0.0)
+    ca0: Vec = (BOND_N_CA, 0.0, 0.0)
+    c0: Vec = (BOND_N_CA - BOND_CA_C * math.cos(angle), BOND_CA_C * math.sin(angle), 0.0)
+    residues = [(n0, ca0, c0)]
+    for i in range(1, len(phi_psi)):
+        n_prev, ca_prev, c_prev = residues[-1]
+        psi_prev = phi_psi[i - 1][1]
+        phi = phi_psi[i][0]
+        n = _place(n_prev, ca_prev, c_prev, BOND_C_N, ANGLE_CA_C_N, psi_prev)
+        ca = _place(ca_prev, c_prev, n, BOND_N_CA, ANGLE_C_N_CA, 180.0)
+        c = _place(c_prev, n, ca, BOND_CA_C, ANGLE_N_CA_C, phi)
+        residues.append((n, ca, c))
+    return residues
+
+
+def _atom_line(serial: int, name: str, resname: str, chain: str, resseq: int, xyz: Vec) -> str:
+    x, y, z = xyz
+    element = name.strip()[0]
+    return (
+        f"ATOM  {serial:5d} {name} {resname:>3} {chain}{resseq:4d}    "
+        f"{x:8.3f}{y:8.3f}{z:8.3f}{1.0:6.2f}{20.0:6.2f}          {element:>2}"
+    )
+
+
+def make_backbone_pdb(
+    phi_psi: list[tuple[float, float]], sequence: str | None = None, chain: str = "A"
+) -> str:
+    """N, CA, C atomlu, bilinen φ/ψ açılarına sahip tek zincirli sentetik PDB metni."""
+    letters = sequence or "A" * len(phi_psi)
+    lines: list[str] = []
+    serial = 1
+    for index, (n, ca, c) in enumerate(backbone_coordinates(phi_psi)):
+        resname = THREE_LETTER[letters[index]]
+        for name, xyz in ((" N  ", n), (" CA ", ca), (" C  ", c)):
+            lines.append(_atom_line(serial, name, resname, chain, index + 1, xyz))
+            serial += 1
+    lines.append("TER")
+    lines.append("END")
+    return "\n".join(lines) + "\n"

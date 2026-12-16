@@ -74,6 +74,18 @@ def find_sample_by_pdb_id(session: Session, pdb_id: str) -> Structure | None:
     return session.scalars(query).first()
 
 
+def find_visible_by_pdb_id(
+    session: Session, session_id: str | None, pdb_id: str
+) -> Structure | None:
+    """Oturumun görebildiği (örnek veya kendi) yapılar arasında bu PDB ID var mı?"""
+    query = (
+        select(Structure)
+        .where(_visible_filter(session_id), Structure.pdb_id == pdb_id)
+        .order_by(Structure.id)
+    )
+    return session.scalars(query).first()
+
+
 def list_structures(session: Session, session_id: str | None) -> list[Structure]:
     query = select(Structure).where(_visible_filter(session_id)).order_by(Structure.id)
     return list(session.scalars(query))

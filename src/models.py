@@ -41,6 +41,11 @@ class Structure(Base):
         order_by="Chain.id",
     )
 
+    @property
+    def read_only(self) -> bool:
+        """Gömülü örnekler (oturumsuz) silinemez."""
+        return self.session_id is None
+
 
 class Chain(Base):
     """Bir yapıdaki protein zinciri ve dizisi (tek harfli)."""

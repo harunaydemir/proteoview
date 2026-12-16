@@ -9,11 +9,14 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
+from sqlalchemy import text
 
 from src.config import get_settings
 from src.db import Database
 from src.errors import ProteoViewError
+from src.routers import samples, structures
 from src.seed import seed_samples
 
 APP_VERSION = "0.1.0"
@@ -68,19 +71,50 @@ def create_app(database_url: str | None = None) -> FastAPI:
             content={"detail": {"code": exc.code, "message": exc.message}},
         )
 
+    @application.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        """FastAPI doğrulama hatalarını da aynı biçimde döndürür."""
+        errors = exc.errors()
+        where = ".".join(str(part) for part in errors[0]["loc"]) if errors else ""
+        logger.warning("%s %s -> VALIDATION_ERROR (%s)", request.method, request.url.path, where)
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": {
+                    "code": "VALIDATION_ERROR",
+                    "message": f"İstek geçersiz ({where}). Alanları ve değerleri kontrol edin.",
+                }
+            },
+        )
+
     @application.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index() -> str:
         """Durum sayfası (ilerleyen adımlarda ana arayüz olacak)."""
         return (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
 
     @application.get("/health", response_class=PrettyJSONResponse, tags=["system"])
-    def health() -> dict[str, str]:
-        """Sistemin ayakta olduğunu bildirir."""
-        return {
+    def health(request: Request) -> Response:
+        """Sistemin ve veritabanının ayakta olduğunu bildirir (DB yoksa 503)."""
+        body = {
             "status": "ok",
             "service": "ProteoView",
             "version": APP_VERSION,
+            "database": "ok",
         }
+        try:
+            with request.app.state.db.engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+        except Exception:
+            logger.exception("Sağlık kontrolü: veritabanına ulaşılamadı")
+            body["status"] = "error"
+            body["database"] = "unreachable"
+            return PrettyJSONResponse(content=body, status_code=503)
+        return PrettyJSONResponse(content=body)
+
+    application.include_router(samples.router)
+    application.include_router(structures.router)
 
     return application
 

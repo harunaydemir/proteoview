@@ -42,3 +42,61 @@ class SampleOut(BaseModel):
     pdb_id: str
     name: str
     embedded: bool
+
+
+class RamachandranPointOut(BaseModel):
+    chain_id: str
+    res_seq: int
+    icode: str
+    res_name: str
+    phi_deg: float
+    psi_deg: float
+    region: str
+
+
+class RamachandranSummary(BaseModel):
+    total: int
+    favored: int
+    allowed: int
+    outlier: int
+    skipped_residues: int
+
+
+class RegionOut(BaseModel):
+    label: str
+    name: str
+    phi_min: float
+    phi_max: float
+    psi_min: float
+    psi_max: float
+
+
+class RamachandranOut(BaseModel):
+    structure_id: int
+    chain: str | None
+    summary: RamachandranSummary
+    points: list[RamachandranPointOut]
+    regions: list[RegionOut]
+
+
+class ContactResidueOut(BaseModel):
+    index: int
+    chain_id: str
+    res_seq: int
+    icode: str
+    res_name: str
+
+
+class ContactOut(BaseModel):
+    i: int
+    j: int
+    distance_angstrom: float
+
+
+class ContactMapOut(BaseModel):
+    structure_id: int
+    chain: str | None
+    cutoff_angstrom: float
+    n_residues: int
+    residues: list[ContactResidueOut]
+    contacts: list[ContactOut]

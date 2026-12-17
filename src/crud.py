@@ -3,10 +3,10 @@
 import hashlib
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
-from src.models import Chain, Structure
+from src.models import Chain, Comparison, Structure
 
 if TYPE_CHECKING:
     from src.services.pdb_parser import ParsedStructure
@@ -101,3 +101,73 @@ def get_visible_structure(
 def delete_structure(session: Session, structure: Structure) -> None:
     session.delete(structure)
     session.commit()
+
+
+def find_comparison(
+    session: Session, structure_a_id: int, structure_b_id: int, chain_a: str, chain_b: str
+) -> Comparison | None:
+    query = select(Comparison).where(
+        Comparison.structure_a_id == structure_a_id,
+        Comparison.structure_b_id == structure_b_id,
+        Comparison.chain_a == chain_a,
+        Comparison.chain_b == chain_b,
+    )
+    return session.scalars(query).first()
+
+
+def create_comparison(
+    session: Session,
+    *,
+    structure_a_id: int,
+    structure_b_id: int,
+    chain_a: str,
+    chain_b: str,
+    aligned_residues: int,
+    sequence_identity: float,
+    rmsd_angstrom: float,
+    rotation: list[list[float]],
+    translation: list[float],
+) -> Comparison:
+    comparison = Comparison(
+        structure_a_id=structure_a_id,
+        structure_b_id=structure_b_id,
+        chain_a=chain_a,
+        chain_b=chain_b,
+        aligned_residues=aligned_residues,
+        sequence_identity=sequence_identity,
+        rmsd_angstrom=rmsd_angstrom,
+        rotation_json=rotation,
+        translation_json=translation,
+    )
+    session.add(comparison)
+    session.commit()
+    return comparison
+
+
+def get_visible_comparison(
+    session: Session, comparison_id: int, session_id: str | None
+) -> Comparison | None:
+    """Karşılaştırma yalnızca her iki yapı da oturuma görünürse görünür."""
+    comparison = session.get(Comparison, comparison_id)
+    if comparison is None:
+        return None
+    wanted = {comparison.structure_a_id, comparison.structure_b_id}
+    query = (
+        select(func.count())
+        .select_from(Structure)
+        .where(Structure.id.in_(wanted), _visible_filter(session_id))
+    )
+    return comparison if session.scalar(query) == len(wanted) else None
+
+
+def list_comparisons(session: Session, session_id: str | None) -> list[Comparison]:
+    visible_ids = select(Structure.id).where(_visible_filter(session_id))
+    query = (
+        select(Comparison)
+        .where(
+            Comparison.structure_a_id.in_(visible_ids),
+            Comparison.structure_b_id.in_(visible_ids),
+        )
+        .order_by(Comparison.id.desc())
+    )
+    return list(session.scalars(query))

@@ -4,91 +4,123 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ProteoView</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --ok: #22c55e;
-      --err: #ef4444;
-      --accent: #38bdf8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-    main {
-      width: min(92vw, 560px);
-      padding: 2rem;
-      background: var(--card);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    h1 { margin: 0 0 0.25rem; font-size: 2rem; }
-    p { margin: 0.25rem 0 1.25rem; color: var(--muted); line-height: 1.5; }
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.9rem 1rem;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      margin-bottom: 1.25rem;
-    }
-    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
-    .dot.ok { background: var(--ok); }
-    .dot.err { background: var(--err); }
-    .links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    a {
-      color: var(--bg);
-      background: var(--accent);
-      text-decoration: none;
-      padding: 0.55rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-    a.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-    small { display: block; margin-top: 1.25rem; color: var(--muted); }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
-  <main>
-    <h1>ProteoView</h1>
-    <p>Protein 3B yapı görüntüleme ve analiz uygulaması. Arayüz geliştirme aşamasındadır.</p>
-
+  <header class="topbar">
+    <div class="brand">
+      <strong>ProteoView</strong>
+      <span>Protein 3B yapı görüntüleme ve analiz</span>
+    </div>
     <div class="status">
-      <span id="dot" class="dot"></span>
-      <span id="status-text">Durum kontrol ediliyor...</span>
+      <span id="health-dot" class="dot"></span>
+      <span id="health-text">Durum kontrol ediliyor...</span>
+      <a href="/docs">API belgesi</a>
     </div>
+  </header>
 
-    <div class="links">
-      <a href="/docs">API Belgesi</a>
-      <a class="secondary" href="/health">/health</a>
-    </div>
+  <div id="banner" class="banner hidden" role="alert"></div>
 
-    <small>Ücretsiz sunucu uykudaysa ilk yanıt birkaç saniye sürebilir.</small>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Yapı yükle</h2>
+        <form id="pdb-form" class="row">
+          <input id="pdb-input" type="text" maxlength="8" placeholder="PDB ID (ör. 1UBQ)" autocomplete="off">
+          <button id="pdb-submit" type="submit">Yükle</button>
+        </form>
+        <p class="hint">Hazır örnekler (gömülü olmayanlar RCSB'den iner):</p>
+        <div id="samples" class="chips"></div>
+        <label class="file-button">
+          .pdb dosyası yükle
+          <input id="file-input" type="file" accept=".pdb,.ent,.txt" hidden>
+        </label>
+      </section>
 
-  <script>
-    fetch("/health")
-      .then((response) => response.json())
-      .then((data) => {
-        document.getElementById("dot").className = "dot ok";
-        document.getElementById("status-text").textContent =
-          "Sistem çalışıyor (sürüm " + data.version + ")";
-      })
-      .catch(() => {
-        document.getElementById("dot").className = "dot err";
-        document.getElementById("status-text").textContent = "Sisteme ulaşılamıyor";
-      });
-  </script>
+      <section class="card">
+        <h2>Yapılar</h2>
+        <ul id="structure-list" class="structure-list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>İki yapıyı karşılaştır</h2>
+        <div class="field"><label for="cmp-a">Yapı A (referans)</label>
+          <div class="row"><select id="cmp-a"></select>
+          <input id="cmp-chain-a" class="chain-input" type="text" maxlength="4" placeholder="zincir"></div></div>
+        <div class="field"><label for="cmp-b">Yapı B (hizalanacak)</label>
+          <div class="row"><select id="cmp-b"></select>
+          <input id="cmp-chain-b" class="chain-input" type="text" maxlength="4" placeholder="zincir"></div></div>
+        <button id="cmp-run" type="button" class="primary">Karşılaştır</button>
+        <div id="cmp-result" class="result hidden"></div>
+        <p class="hint">Karşılaştırma dizi hizalamasına dayanır; birbiriyle ilgisiz proteinlerde hata verir.</p>
+      </section>
+    </aside>
+
+    <main class="main">
+      <div class="meta">
+        <h1 id="meta-title">Bir yapı seçin</h1>
+        <p id="meta-sub"></p>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="viewer" type="button">3B Görünüm</button>
+        <button class="tab" data-tab="rama" type="button">Ramachandran</button>
+        <button class="tab" data-tab="contacts" type="button">Temas haritası</button>
+        <button class="tab" data-tab="compare" type="button">Karşılaştırma</button>
+      </nav>
+
+      <section id="tab-viewer" class="tabpane active">
+        <div class="controls">
+          <label>Stil
+            <select id="style-select">
+              <option value="cartoon">Karikatür (cartoon)</option>
+              <option value="stick">Çubuk</option>
+              <option value="sphere">Küre</option>
+              <option value="line">Çizgi</option>
+            </select>
+          </label>
+          <label>Renk
+            <select id="color-select">
+              <option value="spectrum">Gökkuşağı (N→C)</option>
+              <option value="chain">Zincire göre</option>
+              <option value="ss">İkincil yapıya göre</option>
+              <option value="bfactor">B-faktörüne göre</option>
+            </select>
+          </label>
+          <button id="reset-view" type="button">Görünümü sıfırla</button>
+        </div>
+        <div id="viewer" class="viewer"></div>
+      </section>
+
+      <section id="tab-rama" class="tabpane">
+        <div class="controls">
+          <label>Zincir <select id="rama-chain"></select></label>
+          <span id="rama-summary" class="summary"></span>
+        </div>
+        <div id="rama-plot" class="plot"></div>
+        <p class="hint">Bölgeler basitleştirilmiş dikdörtgenlerdir (MolProbity eşdeğeri değildir). Bir noktaya tıklayınca kalıntı 3B görünümde vurgulanır.</p>
+      </section>
+
+      <section id="tab-contacts" class="tabpane">
+        <div class="controls">
+          <label>Zincir <select id="contact-chain"></select></label>
+          <label>Eşik: <strong id="cutoff-value">8.0</strong> Å
+            <input id="cutoff" type="range" min="4" max="15" step="0.5" value="8">
+          </label>
+          <span id="contact-summary" class="summary"></span>
+        </div>
+        <div id="contact-plot" class="plot"></div>
+        <p class="hint">Cα–Cα mesafesi eşik değerinin altındaki kalıntı çiftleri. Bir noktaya tıklayınca iki kalıntı 3B görünümde vurgulanır.</p>
+      </section>
+
+      <section id="tab-compare" class="tabpane">
+        <div id="compare-legend" class="legend">Soldaki panelden iki yapı seçip "Karşılaştır" düğmesine basın.</div>
+        <div id="compare-viewer" class="viewer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js" defer></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from src.config import get_settings
@@ -21,6 +22,7 @@ from src.seed import seed_samples
 
 APP_VERSION = "0.1.0"
 TEMPLATES_DIR = Path(__file__).parent / "templates"
+STATIC_DIR = Path(__file__).parent / "static"
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("proteoview")
@@ -116,6 +118,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     application.include_router(samples.router)
     application.include_router(analysis.router)
     application.include_router(comparisons.router)
+    application.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     application.include_router(structures.router)
 
     return application

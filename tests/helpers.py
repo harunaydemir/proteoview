@@ -144,3 +144,31 @@ def make_backbone_pdb(
     lines.append("TER")
     lines.append("END")
     return "\n".join(lines) + "\n"
+
+
+# --- Karşılaştırma testleri için ortak veri ----------------------------------------------
+
+DEMO_ANGLES: list[tuple[float, float]] = (
+    [(0.0, 0.0)]
+    + [(-57.0, -47.0)] * 5
+    + [(-120.0, 130.0)] * 5
+    + [(-60.0, -30.0)] * 4
+    + [(0.0, 0.0)]
+)
+DEMO_SEQUENCE = "ACDEFGHIKLMNPQRS"  # 16 kalıntı, hepsi farklı
+
+
+def rotate_translate_pdb(text: str, angle_deg: float, shift: Vec) -> str:
+    """PDB metnindeki tüm atomları z ve x eksenleri etrafında döndürüp öteler (katı dönüşüm)."""
+    a = math.radians(angle_deg)
+    b = math.radians(25.0)
+    out: list[str] = []
+    for line in text.splitlines():
+        if line.startswith(("ATOM  ", "HETATM")):
+            x, y, z = float(line[30:38]), float(line[38:46]), float(line[46:54])
+            x, y = math.cos(a) * x - math.sin(a) * y, math.sin(a) * x + math.cos(a) * y
+            y, z = math.cos(b) * y - math.sin(b) * z, math.sin(b) * y + math.cos(b) * z
+            x, y, z = x + shift[0], y + shift[1], z + shift[2]
+            line = f"{line[:30]}{x:8.3f}{y:8.3f}{z:8.3f}{line[54:]}"
+        out.append(line)
+    return "\n".join(out) + "\n"

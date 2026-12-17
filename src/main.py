@@ -16,7 +16,7 @@ from sqlalchemy import text
 from src.config import get_settings
 from src.db import Database
 from src.errors import ProteoViewError
-from src.routers import analysis, samples, structures
+from src.routers import analysis, comparisons, samples, structures
 from src.seed import seed_samples
 
 APP_VERSION = "0.1.0"
@@ -115,6 +115,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     application.include_router(samples.router)
     application.include_router(analysis.router)
+    application.include_router(comparisons.router)
     application.include_router(structures.router)
 
     return application

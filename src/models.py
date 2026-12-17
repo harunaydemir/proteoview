@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -64,3 +64,31 @@ class Chain(Base):
     sequence: Mapped[str] = mapped_column(Text)
 
     structure: Mapped["Structure"] = relationship(back_populates="chains")
+
+
+class Comparison(Base):
+    """İki yapının (seçili zincirler) sekans hizalamasına dayalı süperpozisyon sonucu."""
+
+    __tablename__ = "comparisons"
+    __table_args__ = (
+        UniqueConstraint(
+            "structure_a_id", "structure_b_id", "chain_a", "chain_b", name="uq_comparison_pair"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    structure_a_id: Mapped[int] = mapped_column(
+        ForeignKey("structures.id", ondelete="CASCADE"), index=True
+    )
+    structure_b_id: Mapped[int] = mapped_column(
+        ForeignKey("structures.id", ondelete="CASCADE"), index=True
+    )
+    chain_a: Mapped[str] = mapped_column(String(8))
+    chain_b: Mapped[str] = mapped_column(String(8))
+    aligned_residues: Mapped[int]
+    sequence_identity: Mapped[float]
+    rmsd_angstrom: Mapped[float]
+    # Yapı B'yi A'ya hizalayan dönüşüm: x' = x · R + t (Biopython Superimposer sözleşmesi)
+    rotation_json: Mapped[list[list[float]]] = mapped_column(JSON)
+    translation_json: Mapped[list[float]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

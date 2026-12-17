@@ -100,3 +100,24 @@ class ContactMapOut(BaseModel):
     n_residues: int
     residues: list[ContactResidueOut]
     contacts: list[ContactOut]
+
+
+class ComparisonRequest(BaseModel):
+    structure_a_id: int
+    structure_b_id: int
+    chain_a: str | None = Field(default=None, max_length=8)
+    chain_b: str | None = Field(default=None, max_length=8)
+
+
+class ComparisonOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    structure_a_id: int
+    structure_b_id: int
+    chain_a: str
+    chain_b: str
+    aligned_residues: int
+    sequence_identity: float
+    rmsd_angstrom: float
+    created_at: datetime

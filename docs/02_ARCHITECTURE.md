@@ -2,14 +2,14 @@
 
 ## Sistem Mimarisi
 
-ProteoView, tek bir Docker konteynerinde çalışan monolitik bir FastAPI uygulamasıdır. Aynı süreç hem JSON API'yi hem de arayüz dosyalarını (Jinja2 şablonu + statik JS/CSS) sunar. Biyoinformatik hesapları, HTTP ve veritabanından bağımsız saf Python servisleri olarak yazılır; böylece bağımsız olarak birim testi yapılabilir.
+ProteoView, tek bir Docker konteynerinde çalışan monolitik bir FastAPI uygulamasıdır. Aynı süreç hem JSON API'yi hem de arayüz dosyalarını (statik HTML sayfası, JS ve CSS) sunar. Biyoinformatik hesapları, HTTP ve veritabanından bağımsız saf Python servisleri olarak yazılır; böylece bağımsız olarak birim testi yapılabilir.
 
 ### Bileşen Diyagramı
 
 ```mermaid
 flowchart LR
     subgraph Client["Tarayıcı"]
-        UI["Jinja2 şablonu + Vanilla JS"]
+        UI["HTML + Vanilla JS"]
         V3D["3Dmol.js<br/>3B görüntüleyici"]
         PLT["Plotly.js<br/>Ramachandran / temas haritası"]
     end
@@ -41,10 +41,10 @@ flowchart LR
 | Sunum (HTTP) | `src/routers/*` | İstek doğrulama, oturum çerezi, servis/CRUD çağrılarını koordine etme, yanıt şemaları | Servis ve CRUD'u çağırır |
 | İş mantığı | `src/services/*` | PDB ayrıştırma, Ramachandran, temas haritası, SASA, dizi hizalama, süperpozisyon/RMSD | FastAPI ve SQLAlchemy'yi **import etmez** |
 | Dış servis | `src/services/rcsb_client.py` | RCSB'den PDB metni indirme, ID doğrulama, zaman aşımı | Yalnızca httpx |
-| Veri erişimi | `src/models.py`, `src/crud.py`, `src/db.py` | Kalıcılık, önbellek, oturum filtresi | Servisleri import etmez |
+| Veri erişimi | `src/models.py`, `src/crud.py`, `src/db.py` | Kalıcılık ve oturum filtresi | Servisleri import etmez |
 | Arayüz | `src/templates/`, `src/static/` | 3B görüntüleme, grafikler, form akışları | Yalnızca `/api/*` uçlarını çağırır |
 
-Biyoinformatik hesapları CPU-yoğun ve kısa sürelidir (tipik yapılarda saniyenin altı–birkaç saniye). Bu nedenle ayrı bir iş kuyruğu yerine senkron `def` endpoint'leri kullanılır; FastAPI bunları thread havuzunda çalıştırır. Sonuçlar `analyses` tablosunda önbelleğe alınır.
+Biyoinformatik hesapları CPU-yoğun ve kısa sürelidir (tipik yapılarda saniyenin altı–birkaç saniye). Bu nedenle ayrı bir iş kuyruğu yerine senkron `def` endpoint'leri kullanılır; FastAPI bunları thread havuzunda çalıştırır. Sonuçlar şimdilik her istekte yeniden hesaplanır (önbellek yok); MVP boyutundaki yapılarda bu saniyenin altında sürer.
 
 ### Dağıtım ve CI/CD
 
@@ -96,14 +96,14 @@ sequenceDiagram
 
 - **Ramachandran:** `Bio.PDB.PPBuilder` ile peptit zincirleri, φ/ψ açıları derece cinsinden. Sınıflandırma, `ramachandran.py` içindeki sabitlerde tanımlı **basitleştirilmiş bölgelerle** (β, α-sağ, α-sol) yapılır; MolProbity eşdeğeri değildir. Glisin "aykırı" sayılmaz.
 - **Temas haritası:** Cα–Cα mesafeleri NumPy ile hesaplanır; eşik altındaki çiftler **seyrek liste** olarak döner (`i`, `j`, `distance_angstrom`).
-- **SASA:** `Bio.PDB.SASA.ShrakeRupley` (kalıntı düzeyi, varsayılan prob yarıçapı 1.4 Å).
+- **SASA:** Planlandı ancak bu sürümde uygulanmadı (bkz. `docs/01_PRD.md`, US-07).
 - **Karşılaştırma:** İki zincirin dizisi `PairwiseAligner` (global, BLOSUM62) ile hizalanır; her iki tarafta da Cα bulunan eşleşmiş çiftler seçilir; `Bio.PDB.Superimposer` (Kabsch) ile RMSD hesaplanır. Dizi özdeşliği = özdeş eşleşme sayısı / kısa dizinin uzunluğu.
 
 ### Hata Yönetimi ve Gözlemlenebilirlik
 
-- Servisler alan istisnaları (`src/errors.py`) fırlatır; `main.py` bunları `{"detail": {"code": "...", "message": "..."}}` biçimine çevirir. Beklenmeyen hatalar `500 INTERNAL_ERROR` olarak döner ve yığın izi yalnızca loga yazılır.
-- Her istek için istek kimliği, yöntem, yol, durum kodu ve süre (ms) tek satırlık yapılandırılmış log olarak yazılır (stdout; Render panelinden izlenir).
-- `GET /health`: süreç ve veritabanı erişimini kontrol eder; sağlıklıysa `200`, DB'ye ulaşılamıyorsa `503`.
+- Servisler alan istisnaları (`src/errors.py`) fırlatır; `main.py` bunları `{"detail": {"code": "...", "message": "..."}}` biçimine çevirir. FastAPI doğrulama hataları da aynı biçimde `VALIDATION_ERROR` koduyla döner. Beklenmeyen hatalar FastAPI'nin varsayılan `500` yanıtını verir; ayrıntı yalnızca sunucu günlüğüne yazılır.
+- Alan ve doğrulama hataları `WARNING`, açılış ve tohumlama bilgileri `INFO` düzeyinde stdout'a yazılır; istek bazlı erişim kayıtlarını Uvicorn üretir (Render panelinden izlenir).
+- `GET /health`: süreç ve veritabanı erişimini kontrol eder; sağlıklıysa `200`, DB'ye ulaşılamıyorsa `503`. Yanıt gövdesi `status`, `service`, `version` ve `database` alanlarını içerir.
 
 ### Güvenlik
 
@@ -117,17 +117,19 @@ sequenceDiagram
 
 ```text
 src/
-├── main.py            # create_app(), router kayıtları, hata yakalayıcılar, istek günlüğü
-├── config.py          # pydantic-settings
-├── db.py              # engine, SessionLocal, init_db(), 1CRN tohumlama
-├── models.py          # structures, chains, analyses, comparisons
+├── main.py            # create_app(), lifespan (tablo oluşturma + tohumlama), router kayıtları, hata yakalayıcılar
+├── config.py          # pydantic-settings (ortam değişkenleri)
+├── db.py              # Database sınıfı: engine, oturum fabrikası, tablo oluşturma
+├── models.py          # structures, chains, comparisons
 ├── schemas.py         # Pydantic şemaları
 ├── errors.py          # alan istisnaları ve hata kodları
 ├── crud.py            # veri erişimi
-├── routers/           # health.py, structures.py, analysis.py, comparisons.py
-├── services/          # pdb_parser, rcsb_client, ramachandran, contact_map, sasa, superposition
+├── deps.py            # DB oturumu ve anonim oturum çerezi bağımlılıkları
+├── seed.py            # gömülü örneklerin (1CRN) tohumlanması
+├── routers/           # structures.py, analysis.py, comparisons.py, samples.py
+├── services/          # pdb_parser, rcsb_client, ramachandran, contact_map, superposition
 ├── templates/index.html
-├── static/            # js/ (ES modülleri), css/
+├── static/            # js/app.js, css/app.css
 └── data/samples/1CRN.pdb
 ```
 
@@ -136,7 +138,6 @@ src/
 ```mermaid
 erDiagram
     STRUCTURES ||--|{ CHAINS : "içerir"
-    STRUCTURES ||--o{ ANALYSES : "önbellekler"
     STRUCTURES ||--o{ COMPARISONS : "yapı A olarak"
     STRUCTURES ||--o{ COMPARISONS : "yapı B olarak"
 
@@ -165,15 +166,6 @@ erDiagram
         text sequence
     }
 
-    ANALYSES {
-        int id PK
-        int structure_id FK
-        string kind "ramachandran, contact_map veya sasa"
-        string params_hash
-        json params_json
-        json result_json
-        datetime created_at
-    }
 
     COMPARISONS {
         int id PK
@@ -194,10 +186,9 @@ erDiagram
 
 | Tablo | Kısıt / not |
 |---|---|
-| `structures` | `UNIQUE(session_id, sha256)` aynı oturumda aynı içeriğin tekrar kaydedilmesini önler. SQLite'ta `NULL` değerler birbirinden farklı sayıldığından gömülü örnek, `db.init_db()` içinde `pdb_id` ile **idempotent** tohumlanır. |
+| `structures` | `UNIQUE(session_id, sha256)` aynı oturumda aynı içeriğin tekrar kaydedilmesini önler. SQLite'ta `NULL` değerler birbirinden farklı sayıldığından gömülü örnek, açılışta `src/seed.py` ile `pdb_id` üzerinden **idempotent** tohumlanır. |
 | `chains` | `UNIQUE(structure_id, chain_id)`; yapı silinince zincirler `ON DELETE CASCADE` ile silinir. |
-| `analyses` | `UNIQUE(structure_id, kind, params_hash)`; önbellek anahtarıdır (ör. temas haritası için `cutoff`). |
-| `comparisons` | A ve B yapıları aynı oturumdan (veya gömülü örnek) olmalıdır; yapı silinince ilgili karşılaştırmalar da silinir. `rotation_json`/`translation_json` Kabsch dönüşümünü saklar. |
+| `comparisons` | `UNIQUE(structure_a_id, structure_b_id, chain_a, chain_b)` aynı çiftin tekrar kaydedilmesini önler. Bir karşılaştırma yalnızca her iki yapı da oturuma görünürse görünür; yapı silinince ilgili karşılaştırmalar `ON DELETE CASCADE` ile silinir. `rotation_json`/`translation_json` Kabsch dönüşümünü saklar. |
 
 ## API Özeti
 
@@ -205,7 +196,7 @@ Tüm uç noktalar JSON döner (aksi belirtilmedikçe). Etkileşimli belge: `/doc
 
 | Metot | Yol | Açıklama | Başarı | Başlıca hatalar |
 |---|---|---|---|---|
-| GET | `/health` | Sistem ve DB durumu | 200 `{"status":"ok"}` | 503 |
+| GET | `/health` | Sistem ve DB durumu | 200 `{"status":"ok","service":"ProteoView","version":"0.1.0","database":"ok"}` | 503 |
 | GET | `/` | Web arayüzü (HTML) | 200 | — |
 | GET | `/api/samples` | Hazır örnek listesi (1CRN gömülü; diğerleri RCSB kısayolu) | 200 | — |
 | POST | `/api/structures` | PDB ID ile yapı yükle: `{"pdb_id":"1UBQ"}` | 201 (varsa 200) | 422 `INVALID_PDB_ID`, 404 `PDB_NOT_FOUND`, 502 `UPSTREAM_UNAVAILABLE`, 422 `INVALID_PDB_FILE` |
@@ -216,13 +207,14 @@ Tüm uç noktalar JSON döner (aksi belirtilmedikçe). Etkileşimli belge: `/doc
 | DELETE | `/api/structures/{id}` | Yapıyı sil | 204 | 404, 403 `READ_ONLY_STRUCTURE` (gömülü örnek) |
 | GET | `/api/structures/{id}/ramachandran?chain=` | φ/ψ noktaları + bölge özeti | 200 | 404, 422 `CHAIN_NOT_FOUND` |
 | GET | `/api/structures/{id}/contact-map?cutoff=8&chain=` | Seyrek Cα temas listesi (`cutoff` 4–15 Å) | 200 | 404, 422 `INVALID_PARAMETER` |
-| GET | `/api/structures/{id}/sasa?probe=1.4` | Kalıntı bazlı ve toplam SASA (Å²) | 200 | 404, 422 `INVALID_PARAMETER` |
 | POST | `/api/comparisons` | Karşılaştır: `{"structure_a_id":1,"structure_b_id":2,"chain_a":"A","chain_b":"A"}` | 201 | 404, 422 `CHAIN_NOT_FOUND`, 422 `SEQUENCES_NOT_SIMILAR` |
 | GET | `/api/comparisons` | Oturumun karşılaştırmaları | 200 | — |
 | GET | `/api/comparisons/{id}` | RMSD, eşleşen kalıntı sayısı, özdeşlik | 200 | 404 `COMPARISON_NOT_FOUND` |
 | GET | `/api/comparisons/{id}/pdb` | Yapı B'nin A'ya hizalanmış hâli (`text/plain`) | 200 | 404 |
 
 **Hata gövdesi:** `{"detail": {"code": "SEQUENCES_NOT_SIMILAR", "message": "Zincirler arasında yeterli dizi benzerliği yok (özdeşlik %12, en az %30 gerekli)."}}`
+
+İstek doğrulama hataları (eksik alan, sayı olmayan parametre vb.) aynı biçimde `422 VALIDATION_ERROR` koduyla döner.
 
 **Örnek yanıt — `POST /api/comparisons` (201):**
 
@@ -265,10 +257,10 @@ Tüm uç noktalar JSON döner (aksi belirtilmedikçe). Etkileşimli belge: `/doc
 
 - **Durum:** Kabul edildi
 - **Bağlam:** Arayüzün iki ağır bileşeni hazır kütüphanelerle çözülüyor (3B görüntüleme, grafikler). Tek konteyner, tek dağıtım ve sade CI isteniyor; derleme hattı riski azaltılmalı.
-- **Karar:** FastAPI, Jinja2 şablonu ve statik ES modüllerini sunar. 3Dmol.js ve Plotly.js CDN'den **sabit sürüm + SRI hash** ile yüklenir.
+- **Karar:** FastAPI, statik bir HTML sayfasını ve JS/CSS dosyalarını sunar. 3Dmol.js ve Plotly.js çalışma anında CDN'den **sabit sürümle** yüklenir; birincil adres başarısız olursa yedek adres denenir (SRI hash kullanılmamıştır).
 - **Alternatifler:** React/Vite SPA (ayrı derleme adımı, Node bağımlılığı); kütüphaneleri `static/vendor/` altına kopyalamak.
 - **Gerekçe:** Node derleme adımı, ek Docker aşaması ve ek CI işi gerektirmez; ekip Python'a odaklanır. Kütüphaneleri repoya kopyalamak, büyük minify dosyalar nedeniyle repo boyutunu ve `repo_bundle.txt` çıktısını gereksiz şişirir.
-- **Sonuçlar:** Çalışma zamanında CDN erişimi gerekir (demo öncesi kontrol edilir; risk PRD'de listelidir). Arayüz durumu elle yönetilir; karmaşıklık artarsa ES modülleri küçük bileşenlere bölünür.
+- **Sonuçlar:** Çalışma zamanında CDN erişimi gerekir (kütüphaneler yüklenemezse arayüz bir uyarı bandıyla bildirir; demo öncesi kontrol edilir, risk PRD'de listelidir). Arayüz durumu elle yönetilir; karmaşıklık artarsa ES modülleri küçük bileşenlere bölünür.
 
 ### ADR-04: Anonim oturum çerezi — kullanıcı hesapları yerine
 

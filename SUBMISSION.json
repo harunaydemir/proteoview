@@ -11,7 +11,7 @@
     "ci_cd_and_ai_workflow": "03:10"
   },
   "tech_stack": ["Python", "FastAPI", "Biopython", "SQLite", "3Dmol.js", "Plotly.js", "Docker", "GitHub Actions"],
-  "ai_tools_used": ["Claude"],
+ "ai_tools_used": ["Claude", "Gemini"],
   "team_members": [
     { "name": "Harun Aydemir", "student_id": "GUNCELLE", "github_username": "harunaydemir", "role": "GUNCELLE" },
     { "name": "GUNCELLE", "student_id": "GUNCELLE", "github_username": "GUNCELLE", "role": "GUNCELLE" },

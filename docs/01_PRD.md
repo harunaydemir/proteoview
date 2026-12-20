@@ -14,7 +14,7 @@ Ders ortamında ek bir sorun daha vardır: sonuçların kolayca paylaşılıp ta
 
 1. PDB ID ile (RCSB PDB'den) veya dosya yükleyerek yapı yükleme,
 2. Etkileşimli 3B görüntüleme (stil ve renk şemaları),
-3. Ramachandran grafiği, Cα temas haritası ve kalıntı bazlı SASA,
+3. Ramachandran grafiği ve Cα temas haritası,
 4. İki yapıyı dizi hizalamasına dayalı süperpozisyonla karşılaştırıp RMSD hesaplama ve üst üste bindirilmiş 3B gösterim.
 
 ## Hedef Kitle
@@ -49,7 +49,7 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 **US-06 (M)** — Bir kullanıcı olarak, Cα temas haritasını (eşik 4–15 Å, varsayılan 8 Å) görmek istiyorum; böylece üçüncül yapıdaki etkileşen bölgeleri anlayabilirim.
 - *Kabul:* Eşik değiştirilince harita güncellenir; bir hücre seçilince iki kalıntı 3B'de vurgulanır.
 
-**US-07 (S)** — Bir kullanıcı olarak, kalıntı bazlı çözücüye açık yüzey alanını (SASA) görmek ve yapıyı buna göre renklendirmek istiyorum; böylece yüzeydeki ve gömülü kalıntıları ayırt edebilirim.
+**US-07 (S, bu sürümde uygulanmadı)** — Bir kullanıcı olarak, kalıntı bazlı çözücüye açık yüzey alanını (SASA) görmek ve yapıyı buna göre renklendirmek istiyorum; böylece yüzeydeki ve gömülü kalıntıları ayırt edebilirim.
 - *Kabul:* Kalıntı başına SASA değeri (Å²) ve toplam SASA döner; renklendirme 3B'ye uygulanır.
 
 **US-08 (M)** — Bir araştırmacı olarak, iki yapıyı seçip karşılaştırmak ve RMSD değerini görmek istiyorum; böylece iki yapı arasındaki konformasyon farkını sayısal ve görsel olarak değerlendirebilirim.
@@ -61,14 +61,14 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 **US-10 (S)** — Bir kullanıcı olarak, yüklediğim yapıları ve yaptığım karşılaştırmaları oturumum boyunca listede görmek istiyorum; böylece işime kaldığım yerden devam edebilirim.
 - *Kabul:* Anonim oturum çerezi ile yalnızca kendi yapıların listelenir; yapı silinebilir.
 
-**US-11 (C)** — Bir araştırmacı olarak, Ramachandran ve SASA sonuçlarını CSV olarak indirmek istiyorum; böylece verileri başka araçlarda kullanabilirim.
+**US-11 (C, bu sürümde uygulanmadı)** — Bir araştırmacı olarak, Ramachandran ve SASA sonuçlarını CSV olarak indirmek istiyorum; böylece verileri başka araçlarda kullanabilirim.
 
 **US-12 (M)** — Bir işletmeci/değerlendirici olarak, uygulamanın ayakta olduğunu `GET /health` ile doğrulamak istiyorum; böylece dağıtımın sağlıklı olduğunu görebilirim.
 - *Kabul:* Sağlıklıysa `200 {"status":"ok"}`; veritabanına ulaşılamıyorsa `503`.
 
 ## MVP Kapsamı
 
-4–5 haftada canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir; US-11 zaman kalırsa eklenir.
+Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. Süre kısıtı nedeniyle US-07 (SASA) ve US-11 (CSV indirme) bu sürümde uygulanmadı.
 
 ### Özellik Listesi
 
@@ -80,7 +80,7 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 | F-04 | 3B görüntüleyici (stil + renk şemaları) | M | Kişi 2 |
 | F-05 | Ramachandran hesabı + grafik | M | Kişi 1 + Kişi 2 |
 | F-06 | Cα temas haritası + grafik | M | Kişi 1 + Kişi 2 |
-| F-07 | SASA (Shrake-Rupley) + renklendirme | S | Kişi 1 + Kişi 2 |
+| F-07 | SASA (Shrake-Rupley) + renklendirme | S (uygulanmadı) | Kişi 1 + Kişi 2 |
 | F-08 | Yapı karşılaştırma (dizi hizalama + Kabsch + RMSD) + üst üste 3B | M | Kişi 1 + Kişi 2 |
 | F-09 | Anonim oturum, geçmiş listesi, silme | S | Kişi 3 |
 | F-10 | `GET /health`, hata kodları, yapılandırılmış loglama | M | Kişi 3 |
@@ -96,10 +96,12 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 
 ### Haftalık Plan
 
+> Not: Plan, teslim tarihine (31 Aralık 2026) göre sıkıştırılmıştır; geliştirme fiilen yaklaşık üç haftada, PR tabanlı küçük adımlarla yürütülmüştür.
+
 | Hafta | Hedefler | Çıktı |
 |---|---|---|
 | 1 | Repo iskeleti, `CLAUDE.md`/`AGENTS.md`, PRD + mimari; `/health`, Docker, CI (boş testle yeşil), **ilk Render dağıtımı**; DB modelleri; PDB ayrıştırıcı | Canlı URL'de `/health` çalışıyor |
-| 2 | Ramachandran, temas haritası, SASA servisleri + endpoint + testler; 3B görüntüleyici ve yapı yükleme arayüzü | Tek yapı analizi uçtan uca |
+| 2 | Ramachandran ve temas haritası servisleri + endpoint + testler; 3B görüntüleyici ve yapı yükleme arayüzü | Tek yapı analizi uçtan uca |
 | 3 | RCSB istemcisi ve dosya yükleme; süperpozisyon/RMSD servisi + API; karşılaştırma arayüzü; anonim oturum | Karşılaştırma + hata senaryosu |
 | 4 | Hata yönetimi cilası, performans ölçümü, `03_AI_WORKFLOW.md` ve `04_TEST_REPORT.md`, README, demo videosu, `SUBMISSION.json` | Teslime hazır sürüm |
 | 5 (tampon) | Eksik/kalan işler, canlıda son kontrol, yeşil CI linki | Teslim |
@@ -108,8 +110,8 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 
 | Kişi | Rol | Sorumluluk |
 |---|---|---|
-| Kişi 1 | Backend & Biyoinformatik | Servis katmanı (parser, Ramachandran, temas, SASA, süperpozisyon), API uç noktaları, RCSB istemcisi |
-| Kişi 2 | Frontend & Görselleştirme | Jinja2 şablonu, 3Dmol.js görüntüleyici, Plotly grafikleri, UX ve hata mesajları |
+| Kişi 1 | Backend & Biyoinformatik | Servis katmanı (parser, Ramachandran, temas, süperpozisyon), API uç noktaları, RCSB istemcisi |
+| Kişi 2 | Frontend & Görselleştirme | HTML/CSS/JS arayüzü, 3Dmol.js görüntüleyici, Plotly grafikleri, UX ve hata mesajları |
 | Kişi 3 | Veritabanı, Docker, CI/CD & Test | SQLAlchemy modelleri/CRUD, oturum, Dockerfile, GitHub Actions, Render dağıtımı, test altyapısı ve rapor |
 
 ### Varsayımlar ve Kısıtlar
@@ -125,7 +127,7 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 |---|---|---|
 | RCSB'ye erişilemez (demo anında) | Yapı yüklenemez | Gömülü 1CRN örneği; zaman aşımı + anlaşılır `502` hatası; demo öncesi yapıları önceden yükleme |
 | Ücretsiz sunucu uykuda / yavaş | Demo gecikir | Demo öncesi `/health` ile ısıtma; videoda bekleme kırpılır |
-| CDN (3Dmol/Plotly) erişilemez | Arayüz bozulur | Sabit sürüm + SRI; demo öncesi kontrol |
+| CDN (3Dmol/Plotly) erişilemez | Arayüz bozulur | Sabit sürüm + yedek CDN adresi; demo öncesi kontrol |
 | Büyük yapıda yavaş analiz | Zaman aşımı | Yükleme limiti, sonuç önbelleği, temas haritasında seyrek (sparse) çıktı |
 | Son haftaya yığılma | Eksik teslim | Hafta 1'de canlı dağıtım, PR tabanlı sürekli entegrasyon, tampon hafta |
 

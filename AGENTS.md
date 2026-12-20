@@ -21,7 +21,7 @@ Kullanıcı bir PDB ID girer (veya `.pdb` dosyası yükler); uygulama yapıyı 3
 | Biyoinformatik | Biopython (`Bio.PDB`, `Bio.Align.PairwiseAligner`), NumPy |
 | Veritabanı | SQLite + SQLAlchemy 2.x (PostgreSQL'e `DATABASE_URL` ile geçilebilir) |
 | HTTP istemci | httpx (RCSB PDB'den dosya indirme) |
-| Arayüz | Jinja2 şablonu + Vanilla JS (ES modülleri), 3Dmol.js, Plotly.js (CDN, sabit sürüm + SRI) |
+| Arayüz | Statik HTML + Vanilla JS, 3Dmol.js, Plotly.js (CDN, sabit sürüm) |
 | Test / Kalite | pytest, pytest-cov, Ruff (lint + format) |
 | Paketleme / Dağıtım | Docker, GitHub Actions, Render (Docker web service) |
 
@@ -60,21 +60,22 @@ repo-root/
 ├── src/
 │   ├── main.py                  # create_app(), router kayıtları, hata yakalayıcılar
 │   ├── config.py                # pydantic-settings; tüm ayarlar ortam değişkeninden
-│   ├── db.py                    # engine, session, init_db(), örnek yapı tohumlama
-│   ├── models.py                # SQLAlchemy modelleri (structures, chains, analyses, comparisons)
+│   ├── db.py                    # Database sınıfı: engine, oturum fabrikası, tablo oluşturma
+│   ├── models.py                # SQLAlchemy modelleri (structures, chains, comparisons)
 │   ├── schemas.py               # Pydantic istek/yanıt şemaları
 │   ├── errors.py                # Alan istisnaları + hata kodları
 │   ├── crud.py                  # Veritabanı erişim fonksiyonları
-│   ├── routers/                 # health.py, structures.py, analysis.py, comparisons.py
+│   ├── deps.py                  # DB oturumu + anonim oturum çerezi bağımlılıkları
+│   ├── seed.py                  # Gömülü örneklerin tohumlanması
+│   ├── routers/                 # structures.py, analysis.py, comparisons.py, samples.py
 │   ├── services/                # SAF biyoinformatik mantığı (FastAPI'ye bağımlı DEĞİL)
 │   │   ├── pdb_parser.py        # parse + doğrulama + metadata çıkarma
 │   │   ├── rcsb_client.py       # RCSB'den indirme (timeout, ID doğrulama)
 │   │   ├── ramachandran.py
 │   │   ├── contact_map.py
-│   │   ├── sasa.py
 │   │   └── superposition.py     # dizi hizalama + Kabsch süperpozisyon + RMSD
 │   ├── templates/index.html
-│   ├── static/ (js/, css/)
+│   ├── static/ (js/app.js, css/app.css)
 │   └── data/samples/1CRN.pdb    # gömülü örnek (çevrimdışı garanti)
 └── tests/
     ├── unit/                    # services/* için
@@ -86,7 +87,7 @@ repo-root/
 
 1. **Katmanlar:** `routers` (ince; yalnızca HTTP) → `services` (saf iş mantığı) → `crud` (DB). Servis katmanı FastAPI, SQLAlchemy veya `Request` import etmez; girdi/çıktısı Bio.PDB nesneleri veya düz Python veri yapılarıdır.
 2. Senkron `def` endpoint'leri kullan (FastAPI bunları thread havuzunda çalıştırır); CPU-yoğun Biopython kodunu `async def` içinde çağırma.
-3. Hesaplanan analizler `analyses` tablosunda `(structure_id, kind, params_hash)` anahtarıyla önbelleğe alınır.
+3. Analizler şimdilik her istekte yeniden hesaplanır (önbellek yoktur); ağır iş yükü gerekirse önbellek eklenir.
 4. Tüm hatalar `src/errors.py` içindeki alan istisnalarıyla fırlatılır ve `main.py` içinde şu biçime çevrilir:
    `{"detail": {"code": "INVALID_PDB_ID", "message": "..."}}`. Çıplak `HTTPException(detail="metin")` kullanma.
 5. Ayarlar yalnızca `config.py` üzerinden okunur; kodda `os.environ` dağınık kullanılmaz.

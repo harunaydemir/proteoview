@@ -15,6 +15,6 @@
   "team_members": [
     { "name": "Harun Aydemir", "student_id": "GUNCELLE", "github_username": "harunaydemir", "role": "GUNCELLE" },
     { "name": "Çağan Enes Şimşek", "student_id": "242802038", "github_username": "CEGGANASLATZOLATLAN", "role": "Backend: kalıntı bazlı SASA hesabı (servis, API, testler)" },
-    { "name": "GUNCELLE", "student_id": "GUNCELLE", "github_username": "GUNCELLE", "role": "GUNCELLE" }
+    { "name": "Çınar Can Mızrak", "student_id": "242804013", "github_username": "cinarcan", "role": "Dokümantasyon: YZ kullanım kaydı ve ekip bilgileri" }
   ]
 }

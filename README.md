@@ -87,4 +87,4 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 |---|---|---|
 | Harun Aydemir | [@harunaydemir](https://github.com/harunaydemir) | Backend, veritabanı, CI/CD, canlı dağıtım, arayüz |
 | Çağan Enes Şimşek | [@CEGGANASLATZOLATLAN](https://github.com/CEGGANASLATZOLATLAN) | Backend: kalıntı bazlı SASA hesabı (servis, API, testler) |
-| GUNCELLE | GUNCELLE | GUNCELLE |
+| Çınar Can Mızrak | [@cinarcan](https://github.com/cinarcan) | Dokümantasyon: YZ kullanım kaydı ve ekip bilgileri |

@@ -1,4 +1,4 @@
-"""Yapı analizi uç noktaları: Ramachandran ve Cα temas haritası."""
+"""Yapı analizi uç noktaları: Ramachandran, Cα temas haritası ve SASA."""
 
 from fastapi import APIRouter
 
@@ -11,10 +11,13 @@ from src.schemas import (
     RamachandranPointOut,
     RamachandranSummary,
     RegionOut,
+    SasaOut,
+    SasaResidueOut,
 )
 from src.services.contact_map import compute_contact_map
 from src.services.pdb_parser import parse_pdb
 from src.services.ramachandran import REGIONS, compute_ramachandran
+from src.services.sasa import DEFAULT_PROBE_RADIUS, compute_sasa
 
 router = APIRouter(prefix="/api/structures", tags=["analysis"])
 
@@ -66,4 +69,24 @@ def contact_map(
             ContactResidueOut.model_validate(r, from_attributes=True) for r in result.residues
         ],
         contacts=[ContactOut.model_validate(c, from_attributes=True) for c in result.contacts],
+    )
+
+
+@router.get("/{structure_id}/sasa", response_model=SasaOut)
+def sasa(
+    structure_id: int,
+    db: DbSession,
+    session_id: SessionId,
+    probe: float = DEFAULT_PROBE_RADIUS,
+    chain: str | None = None,
+) -> SasaOut:
+    """Kalıntı bazlı çözücüye açık yüzey alanı (Shrake-Rupley, Å²)."""
+    stored = get_structure_or_404(db, structure_id, session_id)
+    result = compute_sasa(parse_pdb(stored.pdb_text).structure, probe, chain)
+    return SasaOut(
+        structure_id=structure_id,
+        chain=chain,
+        probe_radius_angstrom=result.probe_radius_angstrom,
+        total_angstrom2=result.total_angstrom2,
+        residues=[SasaResidueOut.model_validate(r, from_attributes=True) for r in result.residues],
     )

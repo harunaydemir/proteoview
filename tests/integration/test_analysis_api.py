@@ -80,3 +80,55 @@ def test_analysis_of_unknown_structure_returns_404(client: TestClient) -> None:
 
     assert response.status_code == 404
     assert response.json()["detail"]["code"] == "STRUCTURE_NOT_FOUND"
+
+
+def test_sasa_for_embedded_crambin(client: TestClient) -> None:
+    response = client.get(f"/api/structures/{_sample_id(client)}/sasa")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["probe_radius_angstrom"] == 1.4
+    assert body["chain"] is None
+    assert len(body["residues"]) == 46
+    assert all(r["sasa_angstrom2"] >= 0 for r in body["residues"])
+    total = sum(r["sasa_angstrom2"] for r in body["residues"])
+    assert abs(body["total_angstrom2"] - total) < 0.01
+    assert set(body["residues"][0]) == {
+        "chain_id",
+        "res_seq",
+        "icode",
+        "res_name",
+        "sasa_angstrom2",
+    }
+
+
+def test_sasa_with_chain_and_probe(client: TestClient) -> None:
+    structure_id = _sample_id(client)
+
+    default = client.get(f"/api/structures/{structure_id}/sasa?chain=A").json()
+    wide = client.get(f"/api/structures/{structure_id}/sasa?chain=A&probe=3.0").json()
+
+    assert default["chain"] == "A" and len(default["residues"]) == 46
+    assert wide["probe_radius_angstrom"] == 3.0
+    assert wide["total_angstrom2"] != default["total_angstrom2"]
+
+
+def test_sasa_probe_out_of_range_returns_422(client: TestClient) -> None:
+    response = client.get(f"/api/structures/{_sample_id(client)}/sasa?probe=10")
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "INVALID_PARAMETER"
+
+
+def test_sasa_unknown_chain_returns_422(client: TestClient) -> None:
+    response = client.get(f"/api/structures/{_sample_id(client)}/sasa?chain=Z")
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "CHAIN_NOT_FOUND"
+
+
+def test_sasa_of_unknown_structure_returns_404(client: TestClient) -> None:
+    response = client.get("/api/structures/9999/sasa")
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "STRUCTURE_NOT_FOUND"

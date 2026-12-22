@@ -6,6 +6,7 @@
 |---|---|
 | **Claude** (sohbet arayüzü) | Proje fikri seçimi, `CLAUDE.md`/`AGENTS.md`, PRD ve mimari dokümanları (Mermaid + ADR), servis/API/arayüz kodu, testler, Git/PowerShell yönlendirmesi, doküman düzeltmeleri; SASA servisi, API'si ve testleri (Çağan) |
 | **Gemini** | Claude'un günlük kullanım sınırı dolduğunda kısa süreli denendi: PDB ayrıştırıcı, RCSB istemcisi ve veritabanı katmanı (PR #5–#7). Sonuç beğenilmediği için geri alındı (aşağıda, vaka 1) |
+| **Claude** (sohbet arayüzü) | Projeyi bilgisayara kurma ve Git branch/PR adımlarında yönlendirme (Çınar) |
 | **GitHub Actions + ruff + pytest** | YZ çıktısının otomatik "hakemi": her PR'da lint, biçim, test ve Docker derlemesi |
 
 ### Hız kazanılan yerler
@@ -57,3 +58,9 @@
 - **Ne oldu:** YZ, `src/services/sasa.py` içine atom yarıçapı bilinmeyen bir element gelirse `INVALID_PDB_FILE` döndüren bir `try/except KeyError` dalı yazdı.
 - **Nasıl tespit edildi:** Kapsama raporunda bu iki satır hiç çalışmadı (dosya %96). Element alanına `XX`, `Q` ve boşluk verilerek denendi; Biopython her seferinde elementi kendisi tahmin etti ve hata hiç oluşmadı. Hatayı YZ kendi kontrolüyle yakaladı.
 - **Nasıl düzeltildi:** Ölü dal ve kullanılmayan import silindi; `sasa.py` %100 kapsamaya çıktı. Ders: YZ'nin "ne olur ne olmaz" diye eklediği kod gerçekte hiç çalışmayabilir; kapsama raporu bunu gösterir.
+
+### Vaka 7: Claude'un kurulum adımlarını proje kurallarını görmeden vermesi
+- **Tarih / Araç:** 22 Aralık 2026 / Claude
+- **Ne oldu:** Kurulum için komut istediğimde Claude, verdiği listede `.env.example` dosyasını `.env` olarak kopyalama adımını ve projenin Python 3.12 istediğini belirtmedi. Bilgisayarımda Python 3.15.2 vardı.
+- **Nasıl tespit edildi:** `CLAUDE.md` dosyasını Claude'a verip adımların kurallara uyup uymadığını sordum.
+- **Nasıl düzeltildi:** Claude listeyi güncelledi: Python 3.12 ile sanal ortam (`py -3.12 -m venv .venv`) ve `.env` kopyalama adımı eklendi. Ders: YZ'ye komut sormadan önce projenin kural dosyasını vermek. 

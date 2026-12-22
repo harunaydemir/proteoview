@@ -96,7 +96,7 @@ sequenceDiagram
 
 - **Ramachandran:** `Bio.PDB.PPBuilder` ile peptit zincirleri, φ/ψ açıları derece cinsinden. Sınıflandırma, `ramachandran.py` içindeki sabitlerde tanımlı **basitleştirilmiş bölgelerle** (β, α-sağ, α-sol) yapılır; MolProbity eşdeğeri değildir. Glisin "aykırı" sayılmaz.
 - **Temas haritası:** Cα–Cα mesafeleri NumPy ile hesaplanır; eşik altındaki çiftler **seyrek liste** olarak döner (`i`, `j`, `distance_angstrom`).
-- **SASA:** Planlandı ancak bu sürümde uygulanmadı (bkz. `docs/01_PRD.md`, US-07).
+- **SASA:** `Bio.PDB.SASA.ShrakeRupley` (küre başına 100 nokta, varsayılan prob 1,4 Å) ile kalıntı düzeyinde hesaplanır. Hesaba ilk modelin yalnızca standart amino asit kalıntıları girer (su, ligand, iyon hariç). Zincir seçilince diğer zincirler yüzeyi örtmeye devam eder, yalnızca seçilen zincirin kalıntıları döner. Toplam, yuvarlanmış kalıntı değerlerinin toplamıdır. Prob büyüdükçe toplam her zaman artmaz: küçük prob girintilere girebildiği için proteinde toplam alan bir noktaya kadar azalabilir (1CRN'de 0,5 Å → 3545 Å², 1,4 Å → 2976 Å², 3,0 Å → 3442 Å²).
 - **Karşılaştırma:** İki zincirin dizisi `PairwiseAligner` (global, BLOSUM62) ile hizalanır; her iki tarafta da Cα bulunan eşleşmiş çiftler seçilir; `Bio.PDB.Superimposer` (Kabsch) ile RMSD hesaplanır. Dizi özdeşliği = özdeş eşleşme sayısı / kısa dizinin uzunluğu.
 
 ### Hata Yönetimi ve Gözlemlenebilirlik
@@ -207,6 +207,7 @@ Tüm uç noktalar JSON döner (aksi belirtilmedikçe). Etkileşimli belge: `/doc
 | DELETE | `/api/structures/{id}` | Yapıyı sil | 204 | 404, 403 `READ_ONLY_STRUCTURE` (gömülü örnek) |
 | GET | `/api/structures/{id}/ramachandran?chain=` | φ/ψ noktaları + bölge özeti | 200 | 404, 422 `CHAIN_NOT_FOUND` |
 | GET | `/api/structures/{id}/contact-map?cutoff=8&chain=` | Seyrek Cα temas listesi (`cutoff` 4–15 Å) | 200 | 404, 422 `INVALID_PARAMETER` |
+| GET | `/api/structures/{id}/sasa?probe=1.4&chain=` | Kalıntı bazlı SASA (Å²) ve toplam (`probe` 0,5–3 Å) | 200 | 404, 422 `INVALID_PARAMETER`, 422 `CHAIN_NOT_FOUND` |
 | POST | `/api/comparisons` | Karşılaştır: `{"structure_a_id":1,"structure_b_id":2,"chain_a":"A","chain_b":"A"}` | 201 | 404, 422 `CHAIN_NOT_FOUND`, 422 `SEQUENCES_NOT_SIMILAR` |
 | GET | `/api/comparisons` | Oturumun karşılaştırmaları | 200 | — |
 | GET | `/api/comparisons/{id}` | RMSD, eşleşen kalıntı sayısı, özdeşlik | 200 | 404 `COMPARISON_NOT_FOUND` |

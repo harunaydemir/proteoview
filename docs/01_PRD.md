@@ -49,7 +49,7 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 **US-06 (M)** — Bir kullanıcı olarak, Cα temas haritasını (eşik 4–15 Å, varsayılan 8 Å) görmek istiyorum; böylece üçüncül yapıdaki etkileşen bölgeleri anlayabilirim.
 - *Kabul:* Eşik değiştirilince harita güncellenir; bir hücre seçilince iki kalıntı 3B'de vurgulanır.
 
-**US-07 (S, bu sürümde uygulanmadı)** — Bir kullanıcı olarak, kalıntı bazlı çözücüye açık yüzey alanını (SASA) görmek ve yapıyı buna göre renklendirmek istiyorum; böylece yüzeydeki ve gömülü kalıntıları ayırt edebilirim.
+**US-07 (S, kısmen uygulandı: SASA API'si var, 3B renklendirme henüz yok)** — Bir kullanıcı olarak, kalıntı bazlı çözücüye açık yüzey alanını (SASA) görmek ve yapıyı buna göre renklendirmek istiyorum; böylece yüzeydeki ve gömülü kalıntıları ayırt edebilirim.
 - *Kabul:* Kalıntı başına SASA değeri (Å²) ve toplam SASA döner; renklendirme 3B'ye uygulanır.
 
 **US-08 (M)** — Bir araştırmacı olarak, iki yapıyı seçip karşılaştırmak ve RMSD değerini görmek istiyorum; böylece iki yapı arasındaki konformasyon farkını sayısal ve görsel olarak değerlendirebilirim.
@@ -68,7 +68,7 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 
 ## MVP Kapsamı
 
-Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. Süre kısıtı nedeniyle US-07 (SASA) ve US-11 (CSV indirme) bu sürümde uygulanmadı.
+Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. US-07'nin SASA hesabı ve API'si uygulandı; 3B'de SASA'ya göre renklendirme ile US-11 (CSV indirme) henüz uygulanmadı.
 
 ### Özellik Listesi
 
@@ -80,7 +80,7 @@ Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. 
 | F-04 | 3B görüntüleyici (stil + renk şemaları) | M | Kişi 2 |
 | F-05 | Ramachandran hesabı + grafik | M | Kişi 1 + Kişi 2 |
 | F-06 | Cα temas haritası + grafik | M | Kişi 1 + Kişi 2 |
-| F-07 | SASA (Shrake-Rupley) + renklendirme | S (uygulanmadı) | Kişi 1 + Kişi 2 |
+| F-07 | SASA (Shrake-Rupley) + renklendirme | S (API var, renklendirme yok) | Kişi 1 + Kişi 2 |
 | F-08 | Yapı karşılaştırma (dizi hizalama + Kabsch + RMSD) + üst üste 3B | M | Kişi 1 + Kişi 2 |
 | F-09 | Anonim oturum, geçmiş listesi, silme | S | Kişi 3 |
 | F-10 | `GET /health`, hata kodları, yapılandırılmış loglama | M | Kişi 3 |

@@ -102,6 +102,22 @@ class ContactMapOut(BaseModel):
     contacts: list[ContactOut]
 
 
+class SasaResidueOut(BaseModel):
+    chain_id: str
+    res_seq: int
+    icode: str
+    res_name: str
+    sasa_angstrom2: float
+
+
+class SasaOut(BaseModel):
+    structure_id: int
+    chain: str | None
+    probe_radius_angstrom: float
+    total_angstrom2: float
+    residues: list[SasaResidueOut]
+
+
 class ComparisonRequest(BaseModel):
     structure_a_id: int
     structure_b_id: int

@@ -86,5 +86,5 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 | Ad | GitHub | Katkı |
 |---|---|---|
 | Harun Aydemir | [@harunaydemir](https://github.com/harunaydemir) | Backend, veritabanı, CI/CD, canlı dağıtım, arayüz |
-| GUNCELLE | GUNCELLE | GUNCELLE |
+| Çağan Enes Şimşek | [@CEGGANASLATZOLATLAN](https://github.com/CEGGANASLATZOLATLAN) | Backend: kalıntı bazlı SASA hesabı (servis, API, testler) |
 | GUNCELLE | GUNCELLE | GUNCELLE |

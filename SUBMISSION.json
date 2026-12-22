@@ -14,7 +14,7 @@
  "ai_tools_used": ["Claude", "Gemini"],
   "team_members": [
     { "name": "Harun Aydemir", "student_id": "GUNCELLE", "github_username": "harunaydemir", "role": "GUNCELLE" },
-    { "name": "GUNCELLE", "student_id": "GUNCELLE", "github_username": "GUNCELLE", "role": "GUNCELLE" },
+    { "name": "Çağan Enes Şimşek", "student_id": "242802038", "github_username": "CEGGANASLATZOLATLAN", "role": "Backend: kalıntı bazlı SASA hesabı (servis, API, testler)" },
     { "name": "GUNCELLE", "student_id": "GUNCELLE", "github_username": "GUNCELLE", "role": "GUNCELLE" }
   ]
 }

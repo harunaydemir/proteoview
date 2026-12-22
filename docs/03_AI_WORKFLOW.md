@@ -4,7 +4,7 @@
 
 | Araç | Ne için kullanıldı |
 |---|---|
-| **Claude** (sohbet arayüzü) | Proje fikri seçimi, `CLAUDE.md`/`AGENTS.md`, PRD ve mimari dokümanları (Mermaid + ADR), servis/API/arayüz kodu, testler, Git/PowerShell yönlendirmesi, doküman düzeltmeleri |
+| **Claude** (sohbet arayüzü) | Proje fikri seçimi, `CLAUDE.md`/`AGENTS.md`, PRD ve mimari dokümanları (Mermaid + ADR), servis/API/arayüz kodu, testler, Git/PowerShell yönlendirmesi, doküman düzeltmeleri; SASA servisi, API'si ve testleri (Çağan) |
 | **Gemini** | Claude'un günlük kullanım sınırı dolduğunda kısa süreli denendi: PDB ayrıştırıcı, RCSB istemcisi ve veritabanı katmanı (PR #5–#7). Sonuç beğenilmediği için geri alındı (aşağıda, vaka 1) |
 | **GitHub Actions + ruff + pytest** | YZ çıktısının otomatik "hakemi": her PR'da lint, biçim, test ve Docker derlemesi |
 
@@ -51,3 +51,9 @@
 - **Ne oldu:** YZ'nin yazdığı iki dosya `ruff format` kurallarına uymuyordu (satır sığdırma farkları).
 - **Nasıl tespit edildi:** `ruff format --check` komutu yerelde iki dosyayı raporladı.
 - **Nasıl düzeltildi:** `ruff format .` ile düzeltildi; CI'daki aynı kontrol bu sınıf hataların birleşmesini engelliyor.
+
+### Vaka 6: Hiç çalışmayan "güvenlik" kodu (SASA servisi)
+- **Tarih / Araç:** 22 Aralık 2026 / Claude
+- **Ne oldu:** YZ, `src/services/sasa.py` içine atom yarıçapı bilinmeyen bir element gelirse `INVALID_PDB_FILE` döndüren bir `try/except KeyError` dalı yazdı.
+- **Nasıl tespit edildi:** Kapsama raporunda bu iki satır hiç çalışmadı (dosya %96). Element alanına `XX`, `Q` ve boşluk verilerek denendi; Biopython her seferinde elementi kendisi tahmin etti ve hata hiç oluşmadı. Hatayı YZ kendi kontrolüyle yakaladı.
+- **Nasıl düzeltildi:** Ölü dal ve kullanılmayan import silindi; `sasa.py` %100 kapsamaya çıktı. Ders: YZ'nin "ne olur ne olmaz" diye eklediği kod gerçekte hiç çalışmayabilir; kapsama raporu bunu gösterir.

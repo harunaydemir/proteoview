@@ -7,6 +7,7 @@
 | **Claude** (sohbet arayüzü) | Proje fikri seçimi, `CLAUDE.md`/`AGENTS.md`, PRD ve mimari dokümanları (Mermaid + ADR), servis/API/arayüz kodu, testler, Git/PowerShell yönlendirmesi, doküman düzeltmeleri; SASA servisi, API'si ve testleri (Çağan) |
 | **Gemini** | Claude'un günlük kullanım sınırı dolduğunda kısa süreli denendi: PDB ayrıştırıcı, RCSB istemcisi ve veritabanı katmanı (PR #5–#7). Sonuç beğenilmediği için geri alındı (aşağıda, vaka 1) |
 | **Claude** (sohbet arayüzü) | Projeyi bilgisayara kurma ve Git branch/PR adımlarında yönlendirme (Çınar) |
+| **Codex** (sohbet arayüzü) | Ethem’in dokümantasyon görevi kapsamında depo kurulumu ve bu YZ kullanım vakasının kaydı |
 | **GitHub Actions + ruff + pytest** | YZ çıktısının otomatik "hakemi": her PR'da lint, biçim, test ve Docker derlemesi |
 
 ### Hız kazanılan yerler
@@ -64,3 +65,9 @@
 - **Ne oldu:** Kurulum için komut istediğimde Claude, verdiği listede `.env.example` dosyasını `.env` olarak kopyalama adımını ve projenin Python 3.12 istediğini belirtmedi. Bilgisayarımda Python 3.15.2 vardı.
 - **Nasıl tespit edildi:** `CLAUDE.md` dosyasını Claude'a verip adımların kurallara uyup uymadığını sordum.
 - **Nasıl düzeltildi:** Claude listeyi güncelledi: Python 3.12 ile sanal ortam (`py -3.12 -m venv .venv`) ve `.env` kopyalama adımı eklendi. Ders: YZ'ye komut sormadan önce projenin kural dosyasını vermek. 
+
+### Vaka 8: Boş olmayan klasöre depo klonlama denemesi
+- **Tarih / Araç:** 23 Aralık 2026 / Codex
+- **Ne oldu:** Codex, çalışma klasöründe yalnızca geçici `outputs` ve `work` dizinleri bulunmasına rağmen depoyu doğrudan `.` içine klonlamayı denedi. Git, hedef klasör boş olmadığı için `fatal: destination path '.' already exists and is not an empty directory` hatası verdi.
+- **Nasıl tespit edildi:** Klonlama komutunun gerçek terminal çıktısı hatayı açıkça raporladı; klasör içeriği yeniden kontrol edildi.
+- **Nasıl düzeltildi:** Depo, geçici çalışma alanındaki açıkça belirlenmiş `work/proteoview` alt klasörüne klonlandı ve sonraki işlemler bu depo kökünde yürütüldü. Ders: Klonlamadan önce hedef dizinin gerçekten boş olduğunu varsaymak yerine içeriğini kontrol etmek.

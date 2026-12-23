@@ -1,12 +1,12 @@
 # Test ve Kalite Güvencesi Raporu
 
-Son güncelleme: 20 Aralık 2026 · Sonuçlar `main` dalının yerel çalıştırmasından alınmıştır (GitHub Actions'taki yeşil koşu `SUBMISSION.json` içindeki `ci_run_url` ile verilmiştir).
+Son güncelleme: 23 Aralık 2026 · Sonuçlar `feature/kisa-ad` dalının yerel çalıştırmasından alınmıştır.
 
 ## Test Stratejisi
 
 Amaç, biyoinformatik hesaplarının doğruluğunu ve API'nin hata davranışlarını YZ tarafından üretilen kod değişikliklerine karşı sürekli korumaktır. Testler iki katmandır:
 
-**Birim testleri (`tests/unit/`, 79 test)**: Servis katmanı HTTP ve veritabanından bağımsız olduğu için doğrudan test edilir.
+**Birim testleri (`tests/unit/`, 83 test)**: Servis katmanı HTTP ve veritabanından bağımsız olduğu için doğrudan test edilir.
 
 | Dosya | Ne doğrulanır |
 |---|---|
@@ -19,7 +19,7 @@ Amaç, biyoinformatik hesaplarının doğruluğunu ve API'nin hata davranışlar
 | `test_crud.py`, `test_crud_lookup.py` | Kayıt, hash tekrarı, oturum görünürlüğü, silmede zincirlerin temizlenmesi, benzersizlik kısıtı |
 | `test_errors.py`, `test_config.py`, `test_seed.py` | Hata kodu/durum eşlemesi, ortam değişkeni ayarları, örnek tohumlamanın idempotent olması |
 
-**Entegrasyon testleri (`tests/integration/`, 47 test)**: Uygulama `TestClient` ile bellek içi SQLite üzerinde, açılış olayları (tablo oluşturma, tohumlama) dahil çalıştırılır. RCSB çağrıları sahte fonksiyonla değiştirilir.
+**Entegrasyon testleri (`tests/integration/`, 49 test)**: Uygulama `TestClient` ile bellek içi SQLite üzerinde, açılış olayları (tablo oluşturma, tohumlama) dahil çalıştırılır. RCSB çağrıları sahte fonksiyonla değiştirilir.
 
 | Dosya | Ne doğrulanır |
 |---|---|
@@ -55,9 +55,9 @@ docker compose up --build         # http://localhost:8000
 
 | Ölçüt | Sonuç |
 |---|---|
-| Toplam test | **126 geçti**, 0 başarısız (79 birim + 47 entegrasyon) |
+| Toplam test | **132 geçti**, 0 başarısız (83 birim + 49 entegrasyon) |
 | Çalışma süresi | yaklaşık 5 saniye (yerel) |
-| Satır kapsaması (`src/`) | **%98** (875 satırın 860'ı) |
+| Satır kapsaması (`src/`) | **%99** (875 satırın 867'si) |
 | `ruff check` / `ruff format --check` | Temiz / 49 dosya biçimli |
 | Uyarı | 1 (Starlette `TestClient` içindeki `httpx` kullanımdan kaldırma bildirimi; işlevi etkilemiyor) |
 
@@ -69,10 +69,10 @@ Dosya bazında kapsama:
 | `crud.py` | %98 | 21: oturumsuz kullanıcı için görünürlük filtresi (uygulamada her istekte oturum vardır) |
 | `db.py` | %97 | 48: SQLite dosya klasörünün oluşturulması (testler bellek içi DB kullanır) |
 | `routers/comparisons.py` | %98 | 80: yapı B silinmişken karşılaştırma okunması (koruyucu dal; silmede karşılaştırma da silindiği için erişilemez) |
-| `routers/structures.py` | %95 | 55: RCSB'den gelen dosyanın boyut sınırını aşması; 60–61: RCSB'den inen içeriğin zaten yüklü bir dosyayla aynı olması |
-| `services/contact_map.py` | %98 | 73: 3000 kalıntı üstü seçimde hata |
-| `services/pdb_parser.py` | %93 | 75–76: Biopython'un ayrıştırma sırasında istisna fırlatması; 106: modeli olup amino asit zinciri içermeyen dosya |
-| `services/ramachandran.py` | %97 | 96, 98: zincirdeki peptit bağı kopukluğunun atlanması |
+| `routers/structures.py` | %100 | — |
+| `services/contact_map.py` | %100 | — |
+| `services/pdb_parser.py` | %96 | 75–76: Biopython'un ayrıştırma sırasında istisna fırlatması |
+| `services/ramachandran.py` | %100 | — |
 | `services/rcsb_client.py` | %92 | 38–39: gerçek ağ çağrısı yolu (testlerde bilerek ağa çıkılmaz) |
 | `services/superposition.py` | %99 | 68: hiç amino asit zinciri olmayan yapı |
 
@@ -85,3 +85,4 @@ Kapsanmayan satırların çoğu koruyucu dallardır. En değerli eksikler `pdb_p
 - **Performans**: Sistematik yük/performans ölçümü yapılmamıştır; tüm test paketi (126 test) yaklaşık 5 saniyede çalışır. Sonuçlar önbelleğe alınmaz, her istekte yeniden hesaplanır.
 - **Ortam farkı**: Yerel testler Python 3.15, CI ve Docker ise Python 3.12 ile çalışır; ikisinde de testler geçmektedir.
 - **Dağıtım**: Ücretsiz bulut katmanında servis boşta uykuya geçer ve disk kalıcı değildir; yeniden başlatmada yüklenen yapılar silinir (gömülü örnek otomatik yeniden eklenir).
+- **Yerel Docker doğrulaması**: Bu makinede Docker CLI kurulu olmadığı için `docker compose up --build` çalıştırılamadı. Python ile yerel çalıştırma doğrulandı; `/health` ve `/docs` HTTP 200 döndürdü.

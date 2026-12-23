@@ -92,6 +92,37 @@ def test_add_from_rcsb_then_existing_id_does_not_refetch(
     assert calls == ["1ABC"]
 
 
+def test_add_from_rcsb_rejects_content_over_limit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "src.routers.structures.get_settings",
+        lambda: Settings(_env_file=None, max_upload_mb=0),
+    )
+    monkeypatch.setattr(
+        "src.routers.structures.fetch_pdb", lambda pdb_id, **kwargs: make_pdb({"A": "ACDE"})
+    )
+
+    response = client.post("/api/structures", json={"pdb_id": "2xyz"})
+
+    assert response.status_code == 413
+    assert response.json()["detail"]["code"] == "FILE_TOO_LARGE"
+
+
+def test_add_from_rcsb_same_content_as_uploaded_file_returns_existing(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = make_pdb({"A": "ACDE"})
+    uploaded = _upload(client, text)
+    monkeypatch.setattr("src.routers.structures.fetch_pdb", lambda pdb_id, **kwargs: text)
+
+    response = client.post("/api/structures", json={"pdb_id": "2xyz"})
+
+    assert uploaded.status_code == 201
+    assert response.status_code == 200
+    assert response.json()["id"] == uploaded.json()["id"]
+
+
 def test_embedded_sample_is_returned_without_network(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

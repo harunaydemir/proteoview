@@ -1,5 +1,7 @@
 # ProteoView
 
+[![CI](https://github.com/harunaydemir/proteoview/actions/workflows/ci.yml/badge.svg)](https://github.com/harunaydemir/proteoview/actions/workflows/ci.yml)
+
 Protein 3B yapılarını tarayıcıda görüntüleyen ve analiz eden bir Hesaplamalı Biyoloji web uygulaması. PDB ID veya `.pdb` dosyası ile yapı yüklenir; Ramachandran grafiği, Cα temas haritası ve iki yapı arasında dizi hizalamasına dayalı süperpozisyon (RMSD) üretilir.
 
 ## Canlı Erişim
@@ -37,6 +39,7 @@ Uygulama http://localhost:8000 adresinde açılır.
 **Yerel geliştirme:**
 
 ```bash
+cp .env.example .env
 python -m venv .venv
 .venv\Scripts\activate          # Linux/Mac: source .venv/bin/activate
 pip install -r requirements-dev.txt

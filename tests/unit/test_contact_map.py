@@ -55,3 +55,10 @@ def test_cutoff_out_of_range_raises(cutoff: float) -> None:
 def test_unknown_chain_raises() -> None:
     with pytest.raises(ChainNotFoundError):
         compute_contact_map(_structure({"A": "ACDEF"}), chain_id="Z")
+
+
+def test_more_than_3000_residues_raises_invalid_parameter() -> None:
+    structure = _structure({"A": "A" * 3001})
+
+    with pytest.raises(InvalidParameterError, match="çok büyük"):
+        compute_contact_map(structure)

@@ -96,7 +96,39 @@ def create_app(database_url: str | None = None) -> FastAPI:
         """Durum sayfası (ilerleyen adımlarda ana arayüz olacak)."""
         return (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
 
-    @application.get("/health", response_class=PrettyJSONResponse, tags=["system"])
+    @application.get(
+        "/health",
+        response_class=PrettyJSONResponse,
+        responses={
+            200: {
+                "description": "Uygulama ve veritabanı erişilebilir.",
+                "content": {
+                    "application/json": {
+                        "example": {
+                            "status": "ok",
+                            "service": "ProteoView",
+                            "version": APP_VERSION,
+                            "database": "ok",
+                        }
+                    }
+                },
+            },
+            503: {
+                "description": "Veritabanına erişilemiyor.",
+                "content": {
+                    "application/json": {
+                        "example": {
+                            "status": "error",
+                            "service": "ProteoView",
+                            "version": APP_VERSION,
+                            "database": "unreachable",
+                        }
+                    }
+                },
+            },
+        },
+        tags=["system"],
+    )
     def health(request: Request) -> Response:
         """Sistemin ve veritabanının ayakta olduğunu bildirir (DB yoksa 503)."""
         body = {

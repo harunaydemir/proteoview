@@ -59,6 +59,13 @@ def test_garbage_text_raises_invalid_pdb_file() -> None:
         parse_pdb("bu bir pdb dosyası değil\nlorem ipsum dolor sit amet\n")
 
 
+def test_water_and_ligand_only_file_raises_invalid_pdb_file() -> None:
+    water_and_ligand = make_pdb({"A": "ACDE"}).replace("ATOM  ", "HETATM").replace("ALA", "HOH")
+
+    with pytest.raises(InvalidPdbFileError, match="amino asit zinciri"):
+        parse_pdb(water_and_ligand)
+
+
 def test_real_sample_1crn() -> None:
     assert SAMPLE_1CRN.exists(), "src/data/samples/1CRN.pdb dosyası eksik (RCSB'den indirin)."
 

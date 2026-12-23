@@ -19,6 +19,24 @@ def test_health_returns_ok_with_database() -> None:
     assert "version" in body
 
 
+def test_health_openapi_documents_success_and_failure_examples() -> None:
+    operation = client.get("/openapi.json").json()["paths"]["/health"]["get"]
+    responses = operation["responses"]
+
+    assert responses["200"]["content"]["application/json"]["example"] == {
+        "status": "ok",
+        "service": "ProteoView",
+        "version": "0.1.0",
+        "database": "ok",
+    }
+    assert responses["503"]["content"]["application/json"]["example"] == {
+        "status": "error",
+        "service": "ProteoView",
+        "version": "0.1.0",
+        "database": "unreachable",
+    }
+
+
 def test_health_is_pretty_printed() -> None:
     response = client.get("/health")
 

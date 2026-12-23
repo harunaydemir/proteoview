@@ -1,5 +1,7 @@
 # ProteoView
 
+[![CI](https://github.com/harunaydemir/proteoview/actions/workflows/ci.yml/badge.svg)](https://github.com/harunaydemir/proteoview/actions/workflows/ci.yml)
+
 Protein 3B yapılarını tarayıcıda görüntüleyen ve analiz eden bir Hesaplamalı Biyoloji web uygulaması. PDB ID veya `.pdb` dosyası ile yapı yüklenir; Ramachandran grafiği, Cα temas haritası ve iki yapı arasında dizi hizalamasına dayalı süperpozisyon (RMSD) üretilir.
 
 ## Canlı Erişim
@@ -37,6 +39,7 @@ Uygulama http://localhost:8000 adresinde açılır.
 **Yerel geliştirme:**
 
 ```bash
+cp .env.example .env
 python -m venv .venv
 .venv\Scripts\activate          # Linux/Mac: source .venv/bin/activate
 pip install -r requirements-dev.txt
@@ -88,3 +91,4 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 | Harun Aydemir | [@harunaydemir](https://github.com/harunaydemir) | Backend, veritabanı, CI/CD, canlı dağıtım, arayüz |
 | Çağan Enes Şimşek | [@CEGGANASLATZOLATLAN](https://github.com/CEGGANASLATZOLATLAN) | Backend: kalıntı bazlı SASA hesabı (servis, API, testler) |
 | Çınar Can Mızrak | [@cinarcan](https://github.com/cinarcan) | Dokümantasyon: YZ kullanım kaydı ve ekip bilgileri |
+| İbrahim Ethem Erarslan | [@Ibrahim-Ethem-ym](https://github.com/Ibrahim-Ethem-ym) | Dokümantasyon: YZ kullanım vakası ve ekip bilgisi |

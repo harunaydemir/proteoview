@@ -42,3 +42,22 @@ jobs:
 
       - name: Docker imajını derle
         run: docker build -t proteoview:ci .
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose ile başlat
+        run: docker compose up -d --build
+      - name: /health yanıtını bekle
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Kapat
+        if: always()
+        run: docker compose down

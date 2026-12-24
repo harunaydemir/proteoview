@@ -59,6 +59,23 @@ async function ensureLibrary(globalName, urls) {
   return Boolean(window[globalName]);
 }
 
+// Aynı anda birden çok işlem sürebilir; gösterge hepsi bitince kapanır.
+let pendingTasks = 0;
+async function withLoading(task) {
+  pendingTasks += 1;
+  $("#loading").classList.remove("hidden");
+  try {
+    return await task();
+  } finally {
+    pendingTasks -= 1;
+    if (pendingTasks === 0) $("#loading").classList.add("hidden");
+  }
+}
+
+function emptyNote(text) {
+  return [{ text, xref: "paper", yref: "paper", x: 0.5, y: 0.5, showarrow: false }];
+}
+
 async function request(path, options = {}) {
   const response = await fetch(path, options);
   if (response.ok) return response;
@@ -240,7 +257,7 @@ async function addFromRcsb(pdbId, button) {
     button.textContent = "…";
   }
   try {
-    const structure = await postJSON("/api/structures", { pdb_id: pdbId });
+    const structure = await withLoading(() => postJSON("/api/structures", { pdb_id: pdbId }));
     await loadStructures();
     await selectStructure(structure.id);
   } catch (error) {
@@ -257,7 +274,9 @@ async function uploadFile(file) {
   const form = new FormData();
   form.append("file", file);
   try {
-    const structure = await (await request("/api/structures/upload", { method: "POST", body: form })).json();
+    const structure = await withLoading(async () =>
+      (await request("/api/structures/upload", { method: "POST", body: form })).json(),
+    );
     await loadStructures();
     await selectStructure(structure.id);
   } catch (error) {
@@ -285,7 +304,7 @@ async function deleteStructure(structure) {
 async function selectStructure(id) {
   try {
     state.current = state.structures.find((s) => s.id === id) || null;
-    state.detail = await getJSON(`/api/structures/${id}`);
+    state.detail = await withLoading(() => getJSON(`/api/structures/${id}`));
     state.loaded = { rama: null, contacts: null };
     state.highlighted = [];
     setCsv("rama", null);
@@ -293,7 +312,7 @@ async function selectStructure(id) {
     renderStructureList();
     renderMeta();
     populateChainSelects();
-    await drawViewer();
+    await withLoading(drawViewer);
     await refreshActiveTab();
   } catch (error) {
     notify(error.message);
@@ -409,7 +428,9 @@ async function loadRamachandran() {
   const query = chain ? `?chain=${encodeURIComponent(chain)}` : "";
   setCsv("rama", null);
   const filename = csvFilename("ramachandran");
-  const data = await getJSON(`/api/structures/${state.current.id}/ramachandran${query}`);
+  const data = await withLoading(() =>
+    getJSON(`/api/structures/${state.current.id}/ramachandran${query}`),
+  );
   drawRamachandran(data);
   const rows = data.points.map((p) => [
     p.chain_id,
@@ -473,6 +494,7 @@ function drawRamachandran(data) {
     legend: { orientation: "h", y: -0.2 },
     hovermode: "closest",
     shapes,
+    annotations: summary.total === 0 ? emptyNote("Gösterilecek φ/ψ açısı yok") : [],
   };
 
   const div = $("#rama-plot");
@@ -496,7 +518,9 @@ async function loadContacts() {
   if (chain) params.set("chain", chain);
   setCsv("contacts", null);
   const filename = csvFilename("temaslar");
-  const data = await getJSON(`/api/structures/${state.current.id}/contact-map?${params}`);
+  const data = await withLoading(() =>
+    getJSON(`/api/structures/${state.current.id}/contact-map?${params}`),
+  );
   drawContacts(data);
   const residueLabel = (r) => `${r.chain_id}:${r.res_name} ${r.res_seq}${r.icode.trim()}`;
   const rows = data.contacts.map((c) => [
@@ -510,7 +534,9 @@ async function loadContacts() {
 
 function drawContacts(data) {
   $("#contact-summary").textContent =
-    `${data.n_residues} kalıntı · ${data.contacts.length} temas (≤ ${data.cutoff_angstrom} Å)`;
+    data.contacts.length === 0
+      ? `Bu eşikte temas yok (≤ ${data.cutoff_angstrom} Å). Eşiği yükseltmeyi deneyin.`
+      : `${data.n_residues} kalıntı · ${data.contacts.length} temas (≤ ${data.cutoff_angstrom} Å)`;
 
   const x = [];
   const y = [];
@@ -562,6 +588,7 @@ function drawContacts(data) {
     },
     margin: { t: 20, r: 20, b: 60, l: 60 },
     hovermode: "closest",
+    annotations: data.contacts.length === 0 ? emptyNote("Temas bulunamadı") : [],
   };
 
   const div = $("#contact-plot");
@@ -647,10 +674,10 @@ async function runComparison() {
   result.className = "result";
   result.textContent = "Hesaplanıyor...";
   try {
-    const comparison = await postJSON("/api/comparisons", body);
+    const comparison = await withLoading(() => postJSON("/api/comparisons", body));
     showComparisonResult(comparison);
     activateTab("compare");
-    await drawComparison(comparison);
+    await withLoading(() => drawComparison(comparison));
   } catch (error) {
     result.className = "result error";
     result.textContent = error.message;

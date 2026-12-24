@@ -21,6 +21,12 @@ Protein 3B yapılarını tarayıcıda görüntüleyen ve analiz eden bir Hesapla
 - **Yapı karşılaştırma:** global dizi hizalama (BLOSUM62) + Kabsch süperpozisyonu ile RMSD; iki yapı üst üste 3B gösterilir. İlgisiz yapılarda `SEQUENCES_NOT_SIMILAR` hatası döner.
 - **Anonim oturum:** her kullanıcı yalnızca kendi yüklemelerini görür; hesap gerekmez.
 
+## Ekran Görüntüleri
+
+![3B görünüm](docs/images/3b.png)
+![Ramachandran grafiği](docs/images/ramachandran.png)
+![Yapı karşılaştırma](docs/images/karsilastirma.png)
+
 ## Teknoloji
 
 Python 3.12 · FastAPI · Biopython · NumPy · SQLAlchemy (SQLite) · Pydantic · 3Dmol.js · Plotly.js · Docker · GitHub Actions (ruff + pytest + docker build) · Render

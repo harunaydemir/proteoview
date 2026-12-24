@@ -15,7 +15,9 @@ Protein 3B yapılarını tarayıcıda görüntüleyen ve analiz eden bir Hesapla
 ## Özellikler
 
 - **Yapı yükleme:** PDB ID ile RCSB PDB'den, `.pdb` dosyası yükleyerek (≤ 5 MB) veya hazır örneklerden.
-- **3B görüntüleme (3Dmol.js):** cartoon/çubuk/küre/çizgi stilleri; gökkuşağı, zincir, ikincil yapı ve B-faktörü renklendirmesi.
+- **3B görüntüleme (3Dmol.js):** cartoon/çubuk/küre/çizgi stilleri; gökkuşağı, zincir, ikincil yapı, B-faktörü ve SASA renklendirmesi.
+- **SASA görünümü:** "SASA'ya göre" renk seçilince kalıntı bazlı yüzey alanı grafiği de gösterilir; çubuğa tıklayınca kalıntı 3B'de vurgulanır.
+- **CSV indirme:** Ramachandran noktaları ve temas listesi CSV olarak indirilebilir.
 - **Ramachandran analizi:** φ/ψ açıları ve favori/izinli/aykırı sınıflandırması (basitleştirilmiş bölgeler). Noktaya tıklayınca kalıntı 3B'de vurgulanır.
 - **Cα temas haritası:** ayarlanabilir eşik (4–15 Å); tıklayınca temastaki iki kalıntı vurgulanır.
 - **Yapı karşılaştırma:** global dizi hizalama (BLOSUM62) + Kabsch süperpozisyonu ile RMSD; iki yapı üst üste 3B gösterilir. İlgisiz yapılarda `SEQUENCES_NOT_SIMILAR` hatası döner.
@@ -74,6 +76,7 @@ Testler ağa çıkmaz (RCSB çağrıları sahte istemciyle test edilir). Ayrınt
 | DELETE | `/api/structures/{id}` | Yapıyı sil |
 | GET | `/api/structures/{id}/ramachandran` | φ/ψ açıları ve bölge sınıfları |
 | GET | `/api/structures/{id}/contact-map` | Cα temas listesi (`cutoff`, `chain`) |
+| GET | `/api/structures/{id}/sasa` | Kalıntı bazlı SASA (`probe`, `chain`) |
 | POST | `/api/comparisons` | İki yapıyı karşılaştır (RMSD) |
 | GET | `/api/comparisons`, `/api/comparisons/{id}`, `/api/comparisons/{id}/pdb` | Sonuçlar ve hizalanmış yapı |
 

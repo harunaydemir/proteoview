@@ -78,7 +78,7 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 - Karşılaştırma **dizi tabanlıdır**; dizisi çok farklı ama yapısal olarak benzer proteinler desteklenmez.
 - Ramachandran bölgeleri basitleştirilmiş dikdörtgenlerdir (MolProbity eşdeğeri değildir).
 - Yalnızca PDB biçimi, ilk model ve standart amino asit kalıntıları desteklenir.
-- SASA yalnızca API olarak vardır (3B'de renklendirme yok); CSV dışa aktarma bu sürümde yoktur.
+- SASA yalnızca API olarak vardır (3B'de renklendirme yok); CSV indirme Ramachandran ve temas listesi için vardır, SASA için yoktur.
 
 ## Dokümanlar
 

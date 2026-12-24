@@ -6,7 +6,7 @@
 |---|---|
 | **Claude** (sohbet arayüzü) | Proje fikri seçimi, `CLAUDE.md`/`AGENTS.md`, PRD ve mimari dokümanları (Mermaid + ADR), servis/API/arayüz kodu, testler, Git/PowerShell yönlendirmesi, doküman düzeltmeleri; SASA servisi, API'si ve testleri (Çağan) |
 | **Gemini** | Claude'un günlük kullanım sınırı dolduğunda kısa süreli denendi: PDB ayrıştırıcı, RCSB istemcisi ve veritabanı katmanı (PR #5–#7). Sonuç beğenilmediği için geri alındı (aşağıda, vaka 1) |
-| **Claude** (sohbet arayüzü) | Projeyi bilgisayara kurma ve Git branch/PR adımlarında yönlendirme (Çınar) |
+| **Claude** (sohbet arayüzü) | Kurulum ve Git/PR yönlendirmesi; CSV indirme, arayüz cilası ve SASA renklendirme kodu (Çınar) |
 | **Codex** (sohbet arayüzü) | Ethem’in dokümantasyon görevi kapsamında depo kurulumu ve bu YZ kullanım vakasının kaydı |
 | **GitHub Actions + ruff + pytest** | YZ çıktısının otomatik "hakemi": her PR'da lint, biçim, test ve Docker derlemesi |
 

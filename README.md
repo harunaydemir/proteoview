@@ -84,7 +84,7 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 - Karşılaştırma **dizi tabanlıdır**; dizisi çok farklı ama yapısal olarak benzer proteinler desteklenmez.
 - Ramachandran bölgeleri basitleştirilmiş dikdörtgenlerdir (MolProbity eşdeğeri değildir).
 - Yalnızca PDB biçimi, ilk model ve standart amino asit kalıntıları desteklenir.
-- SASA yalnızca API olarak vardır (3B'de renklendirme yok); CSV indirme Ramachandran ve temas listesi için vardır, SASA için yoktur.
+- SASA 3B'de renk seçeneği ve kalıntı grafiği olarak gösterilir; CSV indirme Ramachandran ve temas listesi için vardır, SASA için yoktur.
 
 ## Dokümanlar
 
@@ -96,5 +96,5 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 |---|---|---|
 | Harun Aydemir | [@harunaydemir](https://github.com/harunaydemir) | Backend, veritabanı, CI/CD, canlı dağıtım, arayüz |
 | Çağan Enes Şimşek | [@CEGGANASLATZOLATLAN](https://github.com/CEGGANASLATZOLATLAN) | Backend: kalıntı bazlı SASA hesabı (servis, API, testler) |
-| Çınar Can Mızrak | [@cinarcan](https://github.com/cinarcan) | Dokümantasyon: YZ kullanım kaydı ve ekip bilgileri |
+| Çınar Can Mızrak | [@cinarcan](https://github.com/cinarcan) | Arayüz: CSV indirme, yükleniyor/boş durum mesajları, mobil düzen, SASA renklendirme; dokümantasyon |
 | İbrahim Ethem Erarslan | [@Ibrahim-Ethem-ym](https://github.com/Ibrahim-Ethem-ym) | Dokümantasyon: YZ kullanım vakası ve ekip bilgisi |

@@ -28,6 +28,7 @@ const state = {
   loaded: { rama: null, contacts: null },
   highlighted: [],
   csv: { rama: null, contacts: null },
+  sasa: null,
   plotlyReady: false,
   mol3dReady: false,
 };
@@ -307,12 +308,14 @@ async function selectStructure(id) {
     state.detail = await withLoading(() => getJSON(`/api/structures/${id}`));
     state.loaded = { rama: null, contacts: null };
     state.highlighted = [];
+    state.sasa = null;
     setCsv("rama", null);
     setCsv("contacts", null);
     renderStructureList();
     renderMeta();
     populateChainSelects();
     await withLoading(drawViewer);
+    await showSasa();
     await refreshActiveTab();
   } catch (error) {
     notify(error.message);
@@ -357,7 +360,29 @@ function bRange(viewer) {
   return { min, max: max === min ? min + 1 : max };
 }
 
+const residueKey = (chain, seq, icode) => `${chain}|${seq}|${(icode || "").trim()}`;
+
+// Mavi (gömülü) → beyaz → turuncu (açık)
+function sasaColor(ratio) {
+  const [from, to, t] =
+    ratio < 0.5
+      ? [[37, 99, 235], [255, 255, 255], ratio * 2]
+      : [[255, 255, 255], [249, 115, 22], (ratio - 0.5) * 2];
+  const [r, g, b] = from.map((value, i) => Math.round(value + (to[i] - value) * t));
+  return (r << 16) + (g << 8) + b;
+}
+
 function colorSpec(viewer, colorBy) {
+  if (colorBy === "sasa") {
+    const sasa = state.sasa;
+    if (!sasa) return { color: "gray" };
+    return {
+      colorfunc: (atom) => {
+        const value = sasa.values.get(residueKey(atom.chain, atom.resi, atom.icode));
+        return value === undefined ? 0x64748b : sasaColor(value / sasa.max);
+      },
+    };
+  }
   if (colorBy === "chain") return { colorscheme: "chain" };
   if (colorBy === "ss") return { colorscheme: "ssPyMOL" };
   if (colorBy === "bfactor") {
@@ -416,6 +441,70 @@ function highlightResidues(residues) {
     ? { chain: first.chain_id, resi: [first.res_seq, residues[1].res_seq] }
     : { chain: first.chain_id, resi: first.res_seq };
   state.viewer.zoomTo(target, 600);
+}
+
+// ---------- SASA ----------
+
+async function showSasa() {
+  const active = $("#color-select").value === "sasa" && Boolean(state.current);
+  $("#sasa-panel").classList.toggle("hidden", !active);
+  if (!active) return;
+  const id = state.current.id;
+  if (!state.sasa || state.sasa.id !== id) {
+    $("#sasa-summary").textContent = "SASA hesaplanıyor...";
+    try {
+      const data = await withLoading(() => getJSON(`/api/structures/${id}/sasa`));
+      // Beklerken başka yapı seçildiyse eski sonucu kullanma.
+      if (state.current.id !== id) return;
+      const values = new Map(
+        data.residues.map((r) => [residueKey(r.chain_id, r.res_seq, r.icode), r.sasa_angstrom2]),
+      );
+      const max = Math.max(1, ...data.residues.map((r) => r.sasa_angstrom2));
+      state.sasa = { id, data, values, max };
+    } catch (error) {
+      $("#sasa-summary").textContent = "SASA hesaplanamadı.";
+      notify(error.message);
+      return;
+    }
+    applyStyle();
+  }
+  drawSasa();
+}
+
+function drawSasa() {
+  const { data, max } = state.sasa;
+  $("#sasa-summary").textContent =
+    `Toplam SASA ${data.total_angstrom2} Å² · prob ${data.probe_radius_angstrom} Å · ` +
+    "mavi: gömülü, turuncu: açık";
+  if (!state.plotlyReady) return;
+  const residues = data.residues;
+  const trace = {
+    type: "bar",
+    x: residues.map((_r, i) => i),
+    y: residues.map((r) => r.sasa_angstrom2),
+    text: residues.map((r) => `${r.res_name} ${r.res_seq}${r.icode} (zincir ${r.chain_id})`),
+    textposition: "none",
+    customdata: residues,
+    marker: {
+      color: residues.map((r) => `#${sasaColor(r.sasa_angstrom2 / max).toString(16).padStart(6, "0")}`),
+    },
+    hovertemplate: "%{text}<br>%{y} Å²<extra></extra>",
+  };
+  const layout = {
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "#0b1220",
+    font: { color: "#e2e8f0" },
+    xaxis: { title: "Kalıntı dizin no", gridcolor: "#243049" },
+    yaxis: { title: "SASA (Å²)", gridcolor: "#243049" },
+    margin: { t: 10, r: 10, b: 45, l: 55 },
+  };
+  const div = $("#sasa-plot");
+  Plotly.react(div, [trace], layout, { responsive: true, displaylogo: false });
+  if (div.removeAllListeners) div.removeAllListeners("plotly_click");
+  div.on("plotly_click", (event) => {
+    const residue = event.points[0].customdata;
+    if (residue) highlightResidues([residue]);
+  });
 }
 
 // ---------- Ramachandran ----------
@@ -694,6 +783,10 @@ async function refreshActiveTab() {
     if (state.activeTab === "viewer" && state.viewer) {
       state.viewer.resize();
       state.viewer.render();
+      // Gizliyken çizilen grafik yanlış boyutta kalmasın.
+      if (state.sasa && $("#color-select").value === "sasa" && state.plotlyReady) {
+        Plotly.Plots.resize($("#sasa-plot"));
+      }
     } else if (state.activeTab === "rama") {
       await loadRamachandran();
     } else if (state.activeTab === "contacts") {
@@ -735,7 +828,10 @@ function wireEvents() {
     tab.addEventListener("click", () => activateTab(tab.dataset.tab));
   }
   $("#style-select").addEventListener("change", applyStyle);
-  $("#color-select").addEventListener("change", applyStyle);
+  $("#color-select").addEventListener("change", () => {
+    applyStyle();
+    showSasa();
+  });
   $("#reset-view").addEventListener("click", () => {
     state.highlighted = [];
     applyStyle();

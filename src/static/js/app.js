@@ -27,6 +27,7 @@ const state = {
   activeTab: "viewer",
   loaded: { rama: null, contacts: null },
   highlighted: [],
+  csv: { rama: null, contacts: null },
   plotlyReady: false,
   mol3dReady: false,
 };
@@ -99,6 +100,38 @@ function notify(message, kind = "error") {
 
 function formatResolution(value) {
   return value === null || value === undefined ? "" : ` · ${value} Å`;
+}
+
+// ---------- CSV dışa aktarma ----------
+
+function toCsv(rows) {
+  const escape = (value) => {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return rows.map((row) => row.map(escape).join(",")).join("\r\n");
+}
+
+function csvFilename(kind) {
+  const name = state.current.pdb_id || state.current.name;
+  return `${name.replace(/[\\/:*?"<>|]/g, "_")}_${kind}.csv`;
+}
+
+function setCsv(tab, data) {
+  state.csv[tab] = data;
+  $(`#${tab === "rama" ? "rama" : "contact"}-csv`).disabled = !data;
+}
+
+function downloadCsv(tab) {
+  const data = state.csv[tab];
+  if (!data) return;
+  // Baştaki BOM, Excel'in Türkçe karakterleri doğru okumasını sağlar.
+  const blob = new Blob(["\uFEFF", toCsv(data.rows)], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = data.filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 // ---------- Sağlık durumu ----------
@@ -255,6 +288,8 @@ async function selectStructure(id) {
     state.detail = await getJSON(`/api/structures/${id}`);
     state.loaded = { rama: null, contacts: null };
     state.highlighted = [];
+    setCsv("rama", null);
+    setCsv("contacts", null);
     renderStructureList();
     renderMeta();
     populateChainSelects();
@@ -372,8 +407,22 @@ async function loadRamachandran() {
   const key = `${state.current.id}|${chain}`;
   if (state.loaded.rama === key) return;
   const query = chain ? `?chain=${encodeURIComponent(chain)}` : "";
+  setCsv("rama", null);
+  const filename = csvFilename("ramachandran");
   const data = await getJSON(`/api/structures/${state.current.id}/ramachandran${query}`);
   drawRamachandran(data);
+  const rows = data.points.map((p) => [
+    p.chain_id,
+    `${p.res_seq}${p.icode.trim()}`,
+    p.res_name,
+    p.phi_deg,
+    p.psi_deg,
+    p.region,
+  ]);
+  setCsv("rama", {
+    filename,
+    rows: [["chain_id", "res_seq", "res_name", "phi_deg", "psi_deg", "region"], ...rows],
+  });
   state.loaded.rama = key;
 }
 
@@ -445,8 +494,17 @@ async function loadContacts() {
   if (state.loaded.contacts === key) return;
   const params = new URLSearchParams({ cutoff });
   if (chain) params.set("chain", chain);
+  setCsv("contacts", null);
+  const filename = csvFilename("temaslar");
   const data = await getJSON(`/api/structures/${state.current.id}/contact-map?${params}`);
   drawContacts(data);
+  const residueLabel = (r) => `${r.chain_id}:${r.res_name} ${r.res_seq}${r.icode.trim()}`;
+  const rows = data.contacts.map((c) => [
+    residueLabel(data.residues[c.i]),
+    residueLabel(data.residues[c.j]),
+    c.distance_angstrom,
+  ]);
+  setCsv("contacts", { filename, rows: [["Kalıntı A", "Kalıntı B", "Mesafe (Å)"], ...rows] });
   state.loaded.contacts = key;
 }
 
@@ -665,6 +723,8 @@ function wireEvents() {
     $("#cutoff-value").textContent = Number(event.target.value).toFixed(1);
   });
   $("#cutoff").addEventListener("change", refreshActiveTab);
+  $("#rama-csv").addEventListener("click", () => downloadCsv("rama"));
+  $("#contact-csv").addEventListener("click", () => downloadCsv("contacts"));
   $("#cmp-run").addEventListener("click", runComparison);
   window.addEventListener("resize", () => {
     if (state.viewer) state.viewer.resize();

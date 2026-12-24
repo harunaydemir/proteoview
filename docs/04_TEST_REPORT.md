@@ -80,7 +80,7 @@ Kapsanmayan satırların çoğu koruyucu dallardır. En değerli eksikler `pdb_p
 
 ## Bilinen Kısıtlar
 
-- **Biyoinformatik kapsamı**: Karşılaştırma dizi tabanlıdır; dizisi çok farklı ama yapısal olarak benzer (uzak homolog) proteinler `SEQUENCES_NOT_SIMILAR` hatası verir. Ramachandran bölgeleri MolProbity eşdeğeri değil, basitleştirilmiş dikdörtgenlerdir. Yalnızca PDB biçimi, ilk model ve standart amino asit kalıntıları desteklenir. SASA yalnızca API olarak vardır (3B renklendirme yok); CSV dışa aktarma bu sürümde yoktur.
+- **Biyoinformatik kapsamı**: Karşılaştırma dizi tabanlıdır; dizisi çok farklı ama yapısal olarak benzer (uzak homolog) proteinler `SEQUENCES_NOT_SIMILAR` hatası verir. Ramachandran bölgeleri MolProbity eşdeğeri değil, basitleştirilmiş dikdörtgenlerdir. Yalnızca PDB biçimi, ilk model ve standart amino asit kalıntıları desteklenir. SASA yalnızca API olarak vardır (3B renklendirme yok); CSV indirme Ramachandran ve temas listesi için vardır, SASA için yoktur.
 - **Test kapsamı**: Arayüz JavaScript'i için otomatik tarayıcı testi yoktur; yalnızca dosyaların sunulduğu test edilir. Arayüz davranışı elle (canlı ortamda) doğrulanmıştır. Gerçek RCSB ağ çağrısı testlerde sahte istemciyle değiştirildiği için RCSB'ye bağımlılık yalnızca canlıda elle denenmiştir.
 - **Performans**: Sistematik yük/performans ölçümü yapılmamıştır; tüm test paketi (126 test) yaklaşık 5 saniyede çalışır. Sonuçlar önbelleğe alınmaz, her istekte yeniden hesaplanır.
 - **Ortam farkı**: Yerel testler Python 3.15, CI ve Docker ise Python 3.12 ile çalışır; ikisinde de testler geçmektedir.

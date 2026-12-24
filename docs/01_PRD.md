@@ -61,14 +61,14 @@ Kullanıcıların biyoloji temel bilgisi vardır; programlama bilgisi **gerekmez
 **US-10 (S)** — Bir kullanıcı olarak, yüklediğim yapıları ve yaptığım karşılaştırmaları oturumum boyunca listede görmek istiyorum; böylece işime kaldığım yerden devam edebilirim.
 - *Kabul:* Anonim oturum çerezi ile yalnızca kendi yapıların listelenir; yapı silinebilir.
 
-**US-11 (C, bu sürümde uygulanmadı)** — Bir araştırmacı olarak, Ramachandran ve SASA sonuçlarını CSV olarak indirmek istiyorum; böylece verileri başka araçlarda kullanabilirim.
+**US-11 (C)** — Bir araştırmacı olarak, Ramachandran ve SASA sonuçlarını CSV olarak indirmek istiyorum; böylece verileri başka araçlarda kullanabilirim.
 
 **US-12 (M)** — Bir işletmeci/değerlendirici olarak, uygulamanın ayakta olduğunu `GET /health` ile doğrulamak istiyorum; böylece dağıtımın sağlıklı olduğunu görebilirim.
 - *Kabul:* Sağlıklıysa `200 {"status":"ok"}`; veritabanına ulaşılamıyorsa `503`.
 
 ## MVP Kapsamı
 
-Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. US-07'nin SASA hesabı ve API'si uygulandı; 3B'de SASA'ya göre renklendirme ile US-11 (CSV indirme) henüz uygulanmadı.
+Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. US-07'nin SASA hesabı ve API'si uygulandı; 3B'de SASA'ya göre renklendirme henüz uygulanmadı. US-11'de Ramachandran ve temas listesi CSV olarak indirilebilir; SASA için CSV yoktur.
 
 ### Özellik Listesi
 

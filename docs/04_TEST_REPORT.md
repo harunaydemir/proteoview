@@ -32,7 +32,7 @@ Amaç, biyoinformatik hesaplarının doğruluğunu ve API'nin hata davranışlar
 
 **Her uç nokta için en az bir başarı ve bir hata senaryosu** yazılmıştır. Hata senaryoları, ödevin istediği "hata durumu" demo bölümünün (örneğin 1UBQ ile 1CRN karşılaştırması) otomatik karşılığıdır.
 
-**Otomatik kapı**: Her PR'da GitHub Actions `ruff check`, `ruff format --check`, `pytest --cov` ve Docker derlemesini çalıştırır; `main` dalı bu iki kontrol yeşil olmadan birleştirmeyi reddeder.
+**Otomatik kapı**: Her PR'da GitHub Actions `ruff check`, `ruff format --check`, `pytest --cov` ve Docker derlemesini çalıştırır; ek olarak `docker-smoke` işi `docker compose up` ile uygulamanın ayağa kalkıp `/health` isteğine yanıt verdiğini doğrular; `main` dalı bu iki kontrol yeşil olmadan birleştirmeyi reddeder.
 
 ## Çalıştırma Komutları
 
@@ -82,7 +82,7 @@ Kapsanmayan satırların çoğu koruyucu dallardır. En değerli eksikler `pdb_p
 
 - **Biyoinformatik kapsamı**: Karşılaştırma dizi tabanlıdır; dizisi çok farklı ama yapısal olarak benzer (uzak homolog) proteinler `SEQUENCES_NOT_SIMILAR` hatası verir. Ramachandran bölgeleri MolProbity eşdeğeri değil, basitleştirilmiş dikdörtgenlerdir. Yalnızca PDB biçimi, ilk model ve standart amino asit kalıntıları desteklenir. SASA renklendirmesi tarayıcıda elle denenir (otomatik arayüz testi yoktur); CSV indirme Ramachandran ve temas listesi için vardır, SASA için yoktur.
 - **Test kapsamı**: Arayüz JavaScript'i için otomatik tarayıcı testi yoktur; yalnızca dosyaların sunulduğu test edilir. Arayüz davranışı elle (canlı ortamda) doğrulanmıştır. Gerçek RCSB ağ çağrısı testlerde sahte istemciyle değiştirildiği için RCSB'ye bağımlılık yalnızca canlıda elle denenmiştir.
-- **Performans**: Sistematik yük/performans ölçümü yapılmamıştır; tüm test paketi (126 test) yaklaşık 5 saniyede çalışır. Sonuçlar önbelleğe alınmaz, her istekte yeniden hesaplanır.
+- **Performans**: Sistematik yük/performans ölçümü yapılmamıştır; tüm test paketi (132 test) yaklaşık 4 saniyede çalışır. Sonuçlar önbelleğe alınmaz, her istekte yeniden hesaplanır.
 - **Ortam farkı**: Yerel testler Python 3.15, CI ve Docker ise Python 3.12 ile çalışır; ikisinde de testler geçmektedir.
 - **Dağıtım**: Ücretsiz bulut katmanında servis boşta uykuya geçer ve disk kalıcı değildir; yeniden başlatmada yüklenen yapılar silinir (gömülü örnek otomatik yeniden eklenir).
 - **Yerel Docker doğrulaması**: Bu makinede Docker CLI kurulu olmadığı için `docker compose up --build` çalıştırılamadı. Python ile yerel çalıştırma doğrulandı; `/health` ve `/docs` HTTP 200 döndürdü.

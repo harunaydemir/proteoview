@@ -52,7 +52,7 @@ Biyoinformatik hesapları CPU-yoğun ve kısa sürelidir (tipik yapılarda saniy
 flowchart LR
     DEV["Geliştirici<br/>feature/* dalı"] -->|"Pull Request"| GH["GitHub<br/>public repo"]
     GH --> CI["GitHub Actions<br/>ruff + pytest + docker build"]
-    CI -->|"yeşil + onay"| MAIN["main dalı"]
+    CI -->|"yeşil"| MAIN["main dalı"]
     MAIN -->|"otomatik dağıtım"| RND["Render Web Service<br/>Docker"]
     RND --> LIVE["Canlı URL<br/>proteoview.onrender.com/health"]
 ```
@@ -239,7 +239,7 @@ Tüm uç noktalar JSON döner (aksi belirtilmedikçe). Etkileşimli belge: `/doc
 ### ADR-01: Python (FastAPI) + Biopython arka ucu
 
 - **Durum:** Kabul edildi
-- **Bağlam:** Proje yapısal biyoinformatik hesapları (PDB ayrıştırma, hizalama, süperpozisyon, SASA) gerektiriyor. Ekip 3 kişi, süre 4–5 hafta; kod YZ araçlarıyla üretilecek ve test edilebilir olmalı.
+- **Bağlam:** Proje yapısal biyoinformatik hesapları (PDB ayrıştırma, hizalama, süperpozisyon, SASA) gerektiriyor. Ekip 4 kişi, süre yaklaşık 3 hafta; kod YZ araçlarıyla üretilecek ve test edilebilir olmalı.
 - **Karar:** Arka uç Python 3.12 + FastAPI; biyoinformatik için Biopython ve NumPy.
 - **Alternatifler:** Node.js/Express + JavaScript biyoinformatik kütüphaneleri; Django; Flask.
 - **Gerekçe:** `Bio.PDB` (Superimposer, SASA, PPBuilder) ve `PairwiseAligner` olgun, belgelenmiş ve hazır sunuyor; algoritmaları sıfırdan yazma riskini ortadan kaldırır. FastAPI, Pydantic ile istek doğrulama, otomatik OpenAPI (`/docs`) ve `TestClient` ile kolay entegrasyon testi sağlar. Flask/Django'ya göre daha az kod ve tip güvenliği sunar.
@@ -248,7 +248,7 @@ Tüm uç noktalar JSON döner (aksi belirtilmedikçe). Etkileşimli belge: `/doc
 ### ADR-02: SQLite (SQLAlchemy ile) — PostgreSQL yerine
 
 - **Durum:** Kabul edildi
-- **Bağlam:** Veri yazma yükü düşük, okuma ağırlıklı: yapı metinleri, küçük meta veriler ve önbelleğe alınmış analiz sonuçları. Uygulama tek bir ücretsiz sunucu örneğinde çalışacak. Ücretsiz katmanlarda kalıcı disk garantisi olmadığı varsayılıyor.
+- **Bağlam:** Veri yazma yükü düşük, okuma ağırlıklı: yapı metinleri, küçük meta veriler ve karşılaştırma sonuçları. Uygulama tek bir ücretsiz sunucu örneğinde çalışacak. Ücretsiz katmanlarda kalıcı disk garantisi olmadığı varsayılıyor.
 - **Karar:** SQLite + SQLAlchemy 2.x kullanılır. Bağlantı `DATABASE_URL` ile yapılandırılır; kod SQLite'a özgü SQL içermez.
 - **Alternatifler:** Yönetilen PostgreSQL; MongoDB.
 - **Gerekçe:** Ek servis, bağlantı bilgisi ve maliyet gerektirmez; `docker compose up` ile tek komutta çalışır; testlerde bellek içi (`sqlite://`) veritabanı hızlı ve izole sonuç verir. Eşzamanlı yazma çakışması gibi PostgreSQL'i zorunlu kılan bir ihtiyaç yok (ör. rezervasyon sistemlerinin aksine).

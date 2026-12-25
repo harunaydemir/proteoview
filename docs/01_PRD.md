@@ -1,6 +1,6 @@
 # Ürün Gereksinim Dokümanı (PRD) — ProteoView
 
-**Sürüm:** 0.1 (Taslak) · **Alan:** Hesaplamalı Biyoloji / Yapısal Biyoinformatik · **Ekip:** 3 kişi · **Süre:** 4–5 hafta
+**Sürüm:** 0.1 (Taslak) · **Alan:** Hesaplamalı Biyoloji / Yapısal Biyoinformatik · **Ekip:** 4 kişi · **Süre:** yaklaşık 3 hafta (teslim: 31 Aralık 2026)
 
 ## Problem
 
@@ -74,23 +74,23 @@ Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. 
 
 | ID | Özellik | Öncelik | Ana sorumlu |
 |---|---|---|---|
-| F-01 | PDB ID ile RCSB'den yükleme + doğrulama | M | Kişi 1 |
-| F-02 | `.pdb` dosyası yükleme (≤ 5 MB) + ayrıştırma/doğrulama | M | Kişi 1 |
-| F-03 | Gömülü örnek (1CRN) ve örnek kısayolları | M | Kişi 3 |
-| F-04 | 3B görüntüleyici (stil + renk şemaları) | M | Kişi 2 |
-| F-05 | Ramachandran hesabı + grafik | M | Kişi 1 + Kişi 2 |
-| F-06 | Cα temas haritası + grafik | M | Kişi 1 + Kişi 2 |
-| F-07 | SASA (Shrake-Rupley) + renklendirme | S | Kişi 1 + Kişi 2 |
-| F-08 | Yapı karşılaştırma (dizi hizalama + Kabsch + RMSD) + üst üste 3B | M | Kişi 1 + Kişi 2 |
-| F-09 | Anonim oturum, geçmiş listesi, silme | S | Kişi 3 |
-| F-10 | `GET /health`, hata kodları, yapılandırılmış loglama | M | Kişi 3 |
-| F-11 | Docker, CI (lint + test), Render'a canlı dağıtım | M | Kişi 3 |
+| F-01 | PDB ID ile RCSB'den yükleme + doğrulama | M | Harun |
+| F-02 | `.pdb` dosyası yükleme (≤ 5 MB) + ayrıştırma/doğrulama | M | Harun |
+| F-03 | Gömülü örnek (1CRN) ve örnek kısayolları | M | Harun |
+| F-04 | 3B görüntüleyici (stil + renk şemaları) | M | Harun + Çınar |
+| F-05 | Ramachandran hesabı + grafik | M | Harun + Çınar |
+| F-06 | Cα temas haritası + grafik | M | Harun + Çınar |
+| F-07 | SASA (Shrake-Rupley) + renklendirme | S | Çağan + Çınar |
+| F-08 | Yapı karşılaştırma (dizi hizalama + Kabsch + RMSD) + üst üste 3B | M | Harun |
+| F-09 | Anonim oturum, geçmiş listesi, silme | S | Harun |
+| F-10 | `GET /health`, hata kodları, yapılandırılmış loglama | M | Harun + Ethem |
+| F-11 | Docker, CI (lint + test), Render'a canlı dağıtım | M | Harun + Ethem |
 
 ### Başarı Ölçütleri
 
 - Canlı URL dışarıdan erişilebilir; `GET /health` → `200`.
 - Demo akışı canlıda baştan sona çalışır: yapı yükle → 3B incele → Ramachandran/temas haritası → karşılaştır → hata senaryosu.
-- Hedef: ≤ 1000 kalıntılık bir yapıda her analiz isteği ortalama **< 3 sn** (ölçüm sonuçları `docs/04_TEST_REPORT.md`'de raporlanır; uyku modundan ilk uyanış hariç).
+- Hedef (ölçülmedi): ≤ 1000 kalıntılık bir yapıda her analiz isteği ortalama **< 3 sn**. Sistematik performans ölçümü yapılmamıştır (bkz. `docs/04_TEST_REPORT.md`, Bilinen Kısıtlar).
 - Hedef: servis katmanında anlamlı kapsama (**≥ %80** satır kapsaması) ve en az 25 otomatik test.
 - Son CI koşusu yeşil; zorunlu doküman başlıkları eksiksiz; repoda `.env` yok.
 
@@ -110,9 +110,10 @@ Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. 
 
 | Kişi | Rol | Sorumluluk |
 |---|---|---|
-| Kişi 1 | Backend & Biyoinformatik | Servis katmanı (parser, Ramachandran, temas, süperpozisyon), API uç noktaları, RCSB istemcisi |
-| Kişi 2 | Frontend & Görselleştirme | HTML/CSS/JS arayüzü, 3Dmol.js görüntüleyici, Plotly grafikleri, UX ve hata mesajları |
-| Kişi 3 | Veritabanı, Docker, CI/CD & Test | SQLAlchemy modelleri/CRUD, oturum, Dockerfile, GitHub Actions, Render dağıtımı, test altyapısı ve rapor |
+| Harun Aydemir | Koordinasyon, çekirdek backend ve altyapı | Servis katmanı (parser, Ramachandran, temas, süperpozisyon), API uç noktaları, RCSB istemcisi, veritabanı, arayüzün ilk sürümü, Docker, GitHub Actions, Render dağıtımı, dokümanlar |
+| Cagan Enes Simsek | Backend (biyoinformatik) | SASA servisi ve API'si (`sasa.py`, `GET /api/structures/{id}/sasa`) ve testleri |
+| Çınar Can Mızrak | Frontend ve görselleştirme | Arayüz cilası (yükleniyor göstergesi, boş durum mesajları, mobil düzen), CSV indirme, SASA'ya göre 3B renklendirme ve kalıntı grafiği, README ekran görüntüleri |
+| İbrahim Ethem Erarslan | Test, CI ve dokümantasyon | Test boşluklarının kapatılması, Docker Compose smoke testi (CI), `/health` için OpenAPI örnekleri, test raporu güncellemeleri |
 
 ### Varsayımlar ve Kısıtlar
 
@@ -128,7 +129,7 @@ Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. 
 | RCSB'ye erişilemez (demo anında) | Yapı yüklenemez | Gömülü 1CRN örneği; zaman aşımı + anlaşılır `502` hatası; demo öncesi yapıları önceden yükleme |
 | Ücretsiz sunucu uykuda / yavaş | Demo gecikir | Demo öncesi `/health` ile ısıtma; videoda bekleme kırpılır |
 | CDN (3Dmol/Plotly) erişilemez | Arayüz bozulur | Sabit sürüm + yedek CDN adresi; demo öncesi kontrol |
-| Büyük yapıda yavaş analiz | Zaman aşımı | Yükleme limiti, sonuç önbelleği, temas haritasında seyrek (sparse) çıktı |
+| Büyük yapıda yavaş analiz | Zaman aşımı | Yükleme limiti, temas haritasında seyrek (sparse) çıktı |
 | Son haftaya yığılma | Eksik teslim | Hafta 1'de canlı dağıtım, PR tabanlı sürekli entegrasyon, tampon hafta |
 
 ## Kapsam Dışı

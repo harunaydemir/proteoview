@@ -129,7 +129,7 @@ repo-root/
 ## 10. Git ve Süreç Kuralları
 
 - `main` korumalıdır: doğrudan push yok. Dallar: `feature/<kısa-ad>`, `fix/<kısa-ad>`, `docs/<kısa-ad>`.
-- Her değişiklik Pull Request ile gelir; **CI yeşil + en az 1 ekip arkadaşı onayı** olmadan merge edilmez.
+- Her değişiklik Pull Request ile gelir; **CI yeşil** olmadan merge edilmez (`main` dalı korumalıdır). Ekip arkadaşı incelemesi önerilir ancak zorunlu kılınmamıştır.
 - Commit mesajları Conventional Commits: `feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`.
 - Küçük ve sık commit at; çalışma 4–5 haftaya yayılmalıdır (Git geçmişi değerlendirilir).
 - Görevler GitHub Issues/Projects üzerinden yürütülür; PR açıklaması ilgili issue'ya bağlanır (`Closes #12`).
@@ -162,9 +162,10 @@ Yapay zekâ asistanı hatalı, uydurma (halüsinasyon) veya yanlış mimari kod 
 
 | Kişi | Alan | Ağırlıklı klasörler |
 |---|---|---|
-| Kişi 1 | Backend & Biyoinformatik algoritmalar | `src/services/`, `src/routers/`, `src/errors.py` |
-| Kişi 2 | Frontend & Görselleştirme | `src/templates/`, `src/static/` |
-| Kişi 3 | Veritabanı, Docker, CI/CD & Test | `src/db.py`, `src/models.py`, `src/crud.py`, `Dockerfile`, `.github/`, `tests/` |
+| Harun Aydemir | Koordinasyon, çekirdek backend, altyapı | `src/services/`, `src/routers/`, `src/db.py`, `src/models.py`, `src/crud.py`, `Dockerfile`, `.github/`, dokümanlar |
+| Cagan Enes Simsek | Backend (SASA) | `src/services/sasa.py`, `src/routers/analysis.py` |
+| Çınar Can Mızrak | Frontend ve görselleştirme | `src/templates/`, `src/static/` |
+| İbrahim Ethem Erarslan | Test, CI, dokümantasyon | `tests/`, `.github/workflows/ci.yml`, `docs/04_TEST_REPORT.md` |
 
 Sahiplik, kodu *ilk inceleyecek kişiyi* belirler; herkes her yere PR açabilir.
 
@@ -174,4 +175,4 @@ Sahiplik, kodu *ilk inceleyecek kişiyi* belirler; herkes her yere PR açabilir.
 2. Yeni davranış için test var (başarı + hata).
 3. İlgili doküman güncel; zorunlu başlıklar bozulmamış.
 4. Sır yok; `.env` commitlenmemiş.
-5. PR en az bir kişi tarafından incelenip onaylandı.
+5. PR açıldı ve CI yeşil; mümkünse bir ekip arkadaşı tarafından incelendi.

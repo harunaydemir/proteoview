@@ -163,7 +163,7 @@ Yapay zekâ asistanı hatalı, uydurma (halüsinasyon) veya yanlış mimari kod 
 | Kişi | Alan | Ağırlıklı klasörler |
 |---|---|---|
 | Harun Aydemir | Koordinasyon, çekirdek backend, altyapı | `src/services/`, `src/routers/`, `src/db.py`, `src/models.py`, `src/crud.py`, `Dockerfile`, `.github/`, dokümanlar |
-| Cagan Enes Simsek | Backend (SASA) | `src/services/sasa.py`, `src/routers/analysis.py` |
+| Çağan Enes Şimşek | Backend (SASA) | `src/services/sasa.py`, `src/routers/analysis.py` |
 | Çınar Can Mızrak | Frontend ve görselleştirme | `src/templates/`, `src/static/` |
 | İbrahim Ethem Erarslan | Test, CI, dokümantasyon | `tests/`, `.github/workflows/ci.yml`, `docs/04_TEST_REPORT.md` |
 

@@ -111,7 +111,7 @@ Canlıya alınacak çekirdek ürün. Kapsam, US-01…US-10 ve US-12'yi içerir. 
 | Kişi | Rol | Sorumluluk |
 |---|---|---|
 | Harun Aydemir | Koordinasyon, çekirdek backend ve altyapı | Servis katmanı (parser, Ramachandran, temas, süperpozisyon), API uç noktaları, RCSB istemcisi, veritabanı, arayüzün ilk sürümü, Docker, GitHub Actions, Render dağıtımı, dokümanlar |
-| Cagan Enes Simsek | Backend (biyoinformatik) | SASA servisi ve API'si (`sasa.py`, `GET /api/structures/{id}/sasa`) ve testleri |
+| Çağan Enes Şimşek | Backend (biyoinformatik) | SASA servisi ve API'si (`sasa.py`, `GET /api/structures/{id}/sasa`) ve testleri |
 | Çınar Can Mızrak | Frontend ve görselleştirme | Arayüz cilası (yükleniyor göstergesi, boş durum mesajları, mobil düzen), CSV indirme, SASA'ya göre 3B renklendirme ve kalıntı grafiği, README ekran görüntüleri |
 | İbrahim Ethem Erarslan | Test, CI ve dokümantasyon | Test boşluklarının kapatılması, Docker Compose smoke testi (CI), `/health` için OpenAPI örnekleri, test raporu güncellemeleri |
 

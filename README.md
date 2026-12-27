@@ -97,7 +97,7 @@ Hatalar `{"detail": {"code": "...", "message": "..."}}` biçimindedir. Tüm ayr�
 
 | Ad | GitHub | Katkı |
 |---|---|---|
-| Harun Aydemir | [@harunaydemir](https://github.com/harunaydemir) | Backend, veritabanı, CI/CD, canlı dağıtım, arayüz |
+| Harun Aydemir | [@harunaydemir](https://github.com/harunaydemir) | Backend ve biyoinformatik servisleri, veritabanı, CI/CD, canlı dağıtım, arayüzün ilk sürümü, koordinasyon ve dokümantasyon |
 | Çağan Enes Şimşek | [@CEGGANASLATZOLATLAN](https://github.com/CEGGANASLATZOLATLAN) | Backend: kalıntı bazlı SASA hesabı (servis, API, testler) |
 | Çınar Can Mızrak | [@cinarcan](https://github.com/cinarcan) | Arayüz: CSV indirme, yükleniyor/boş durum mesajları, mobil düzen, SASA renklendirme; dokümantasyon |
-| İbrahim Ethem Erarslan | [@Ibrahim-Ethem-ym](https://github.com/Ibrahim-Ethem-ym) | Dokümantasyon: YZ kullanım vakası ve ekip bilgisi |
+| İbrahim Ethem Erarslan | [@Ibrahim-Ethem-ym](https://github.com/Ibrahim-Ethem-ym) | Test ve CI: test boşluklarının kapatılması, Docker Compose smoke testi, `/health` OpenAPI örnekleri; dokümantasyon: YZ kullanım vakası ve ekip bilgisi |

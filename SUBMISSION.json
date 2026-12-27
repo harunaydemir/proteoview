@@ -4,18 +4,18 @@
   "health_endpoint": "https://proteoview.onrender.com/health",
   "repo_url": "https://github.com/harunaydemir/proteoview",
   "ci_run_url": "https://github.com/harunaydemir/proteoview/actions/runs/GUNCELLE",
-  "demo_video_url": "https://youtu.be/GUNCELLE",
+  "demo_video_url": "https://youtu.be/8eeFVOIeOpY",
   "demo_timestamps": {
     "live_product_walkthrough": "00:15",
     "core_logic_and_error_case": "01:40",
     "ci_cd_and_ai_workflow": "03:10"
   },
   "tech_stack": ["Python", "FastAPI", "Biopython", "SQLite", "3Dmol.js", "Plotly.js", "Docker", "GitHub Actions"],
- "ai_tools_used": ["Claude", "Gemini"],
+  "ai_tools_used": ["Claude", "Gemini"],
   "team_members": [
-    { "name": "Harun Aydemir", "student_id": "GUNCELLE", "github_username": "harunaydemir", "role": "GUNCELLE" },
+    { "name": "Harun Aydemir", "student_id": "242804002", "github_username": "harunaydemir", "role": "Backend ve altyapı: çekirdek API ve biyoinformatik servisleri, veritabanı, CI/CD, canlı dağıtım, arayüzün ilk sürümü, koordinasyon ve dokümantasyon" },
     { "name": "Çağan Enes Şimşek", "student_id": "242802038", "github_username": "CEGGANASLATZOLATLAN", "role": "Backend: kalıntı bazlı SASA hesabı (servis, API, testler)" },
     { "name": "Çınar Can Mızrak", "student_id": "242804013", "github_username": "cinarcan", "role": "Arayüz: CSV indirme, yükleniyor/boş durum mesajları, mobil düzen, SASA renklendirme; dokümantasyon" },
-    { "name": "İbrahim Ethem Erarslan", "student_id": "242802081", "github_username": "Ibrahim-Ethem-ym", "role": "Dokümantasyon: YZ kullanım vakası ve ekip bilgisi" }
+    { "name": "İbrahim Ethem Erarslan", "student_id": "242802081", "github_username": "Ibrahim-Ethem-ym", "role": "Test ve CI: test boşluklarının kapatılması, Docker Compose smoke testi, /health OpenAPI örnekleri; dokümantasyon: YZ kullanım vakası ve ekip bilgisi" }
   ]
 }

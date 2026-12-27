@@ -1,6 +1,6 @@
 # Test ve Kalite Güvencesi Raporu
 
-Son güncelleme: 23 Aralık 2026 · Sonuçlar `feature/kisa-ad` dalının yerel çalıştırmasından alınmıştır.
+Son güncelleme: 26 Aralık 2026 · Sonuçlar `feature/kisa-ad` dalının yerel çalıştırmasından alınmıştır.
 
 ## Test Stratejisi
 
@@ -56,7 +56,7 @@ docker compose up --build         # http://localhost:8000
 | Ölçüt | Sonuç |
 |---|---|
 | Toplam test | **132 geçti**, 0 başarısız (83 birim + 49 entegrasyon) |
-| Çalışma süresi | yaklaşık 5 saniye (yerel) |
+| Çalışma süresi | yaklaşık 4–7 saniye (yerel) |
 | Satır kapsaması (`src/`) | **%99** (875 satırın 867'si) |
 | `ruff check` / `ruff format --check` | Temiz / 49 dosya biçimli |
 | Uyarı | 1 (Starlette `TestClient` içindeki `httpx` kullanımdan kaldırma bildirimi; işlevi etkilemiyor) |
@@ -76,13 +76,13 @@ Dosya bazında kapsama:
 | `services/rcsb_client.py` | %92 | 38–39: gerçek ağ çağrısı yolu (testlerde bilerek ağa çıkılmaz) |
 | `services/superposition.py` | %99 | 68: hiç amino asit zinciri olmayan yapı |
 
-Kapsanmayan satırların çoğu koruyucu dallardır. En değerli eksikler `pdb_parser.py:106` (yalnızca su/ligand içeren dosya) ve RCSB içeriğinin boyut/tekrar kontrolleridir; ikisi için yeni test eklenebilir.
+Kalan 8 satır koruyucu dallardır: oturumsuz kullanıcı filtresi (`crud.py:21`), SQLite klasörünün oluşturulması (`db.py:48`), silinmiş yapıya bağlı karşılaştırma (`comparisons.py:80`), Biopython ayrıştırma istisnası (`pdb_parser.py:75–76`), gerçek RCSB ağ çağrısı (`rcsb_client.py:38–39`) ve amino asit zinciri olmayan yapı (`superposition.py:68`). Önceki sürümde kapsanmayan dallar (`pdb_parser.py:106`, RCSB içeriğinin boyut/tekrar kontrolleri, `contact_map` ve `ramachandran` dalları) yeni testlerle kapatılmıştır.
 
 ## Bilinen Kısıtlar
 
 - **Biyoinformatik kapsamı**: Karşılaştırma dizi tabanlıdır; dizisi çok farklı ama yapısal olarak benzer (uzak homolog) proteinler `SEQUENCES_NOT_SIMILAR` hatası verir. Ramachandran bölgeleri MolProbity eşdeğeri değil, basitleştirilmiş dikdörtgenlerdir. Yalnızca PDB biçimi, ilk model ve standart amino asit kalıntıları desteklenir. SASA renklendirmesi tarayıcıda elle denenir (otomatik arayüz testi yoktur); CSV indirme Ramachandran ve temas listesi için vardır, SASA için yoktur.
 - **Test kapsamı**: Arayüz JavaScript'i için otomatik tarayıcı testi yoktur; yalnızca dosyaların sunulduğu test edilir. Arayüz davranışı elle (canlı ortamda) doğrulanmıştır. Gerçek RCSB ağ çağrısı testlerde sahte istemciyle değiştirildiği için RCSB'ye bağımlılık yalnızca canlıda elle denenmiştir.
-- **Performans**: Sistematik yük/performans ölçümü yapılmamıştır; tüm test paketi (132 test) yaklaşık 4 saniyede çalışır. Sonuçlar önbelleğe alınmaz, her istekte yeniden hesaplanır.
-- **Ortam farkı**: Yerel testler Python 3.15, CI ve Docker ise Python 3.12 ile çalışır; ikisinde de testler geçmektedir.
+- **Performans**: Sistematik yük/performans ölçümü yapılmamıştır; tüm test paketi (132 test) yaklaşık 4–7 saniyede çalışır. Sonuçlar önbelleğe alınmaz, her istekte yeniden hesaplanır.
+- **Ortam farkı**: Yerel testler, CI ve Docker ile aynı Python 3.12 sürümüyle çalıştırılmıştır (Python 3.12.10, Windows).
 - **Dağıtım**: Ücretsiz bulut katmanında servis boşta uykuya geçer ve disk kalıcı değildir; yeniden başlatmada yüklenen yapılar silinir (gömülü örnek otomatik yeniden eklenir).
 - **Yerel Docker doğrulaması**: Bu makinede Docker CLI kurulu olmadığı için `docker compose up --build` çalıştırılamadı. Python ile yerel çalıştırma doğrulandı; `/health` ve `/docs` HTTP 200 döndürdü.

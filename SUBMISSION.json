@@ -4,7 +4,7 @@
   "health_endpoint": "https://proteoview.onrender.com/health",
   "repo_url": "https://github.com/harunaydemir/proteoview",
   "ci_run_url": "https://github.com/harunaydemir/proteoview/actions/runs/GUNCELLE",
-  "demo_video_url": "https://youtu.be/8eeFVOIeOpY",
+  "demo_video_url": "https://youtu.be/3PPhUMd30Uo",
   "demo_timestamps": {
     "live_product_walkthrough": "00:15",
     "core_logic_and_error_case": "01:40",

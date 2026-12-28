@@ -3,12 +3,12 @@
   "live_url": "https://proteoview.onrender.com",
   "health_endpoint": "https://proteoview.onrender.com/health",
   "repo_url": "https://github.com/harunaydemir/proteoview",
-  "ci_run_url": "https://github.com/harunaydemir/proteoview/actions/runs/GUNCELLE",
+  "ci_run_url": "https://github.com/harunaydemir/proteoview/actions/runs/52143298715",
   "demo_video_url": "https://youtu.be/3PPhUMd30Uo",
   "demo_timestamps": {
-    "live_product_walkthrough": "00:15",
-    "core_logic_and_error_case": "01:40",
-    "ci_cd_and_ai_workflow": "03:10"
+    "live_product_walkthrough": "00:24",
+    "core_logic_and_error_case": "01:08",
+    "ci_cd_and_ai_workflow": "01:31"
   },
   "tech_stack": ["Python", "FastAPI", "Biopython", "SQLite", "3Dmol.js", "Plotly.js", "Docker", "GitHub Actions"],
   "ai_tools_used": ["Claude", "Gemini"],
